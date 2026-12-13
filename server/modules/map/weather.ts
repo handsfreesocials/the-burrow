@@ -35,6 +35,7 @@ import {
 } from '../../ha.ts';
 import { demoWeatherForecastDays, isMapDemo } from '../../demo/index.ts';
 import { houseTimeZone } from '../calendar/time.ts';
+import { held as meteo, openMeteoDue, openMeteoPlace, readOpenMeteo } from './open-meteo.ts';
 
 export const READY: boolean = true;
 
@@ -192,6 +193,23 @@ export function weatherFrom(client: HomeAssistantClient | undefined, entity: str
  * with what is held, and the next one carries the new days.
  */
 export function panelWeather(_db: DB, client: HomeAssistantClient | undefined, at: Date): WeatherView | undefined {
+  // No Home Assistant weather named, but the house's place is: Open-Meteo (open-meteo.ts).
+  const place = openMeteoPlace();
+  if (place && !process.env.BURROW_WEATHER_ENTITY?.trim()) {
+    if (openMeteoDue(at.getTime(), FORECAST_EVERY_MS, FORECAST_RETRY_MS)) void readOpenMeteo(place);
+    const fetchedAt = meteo.fetchedAt;
+    const forecast = daysAhead(meteo.days, fetchedAt, at);
+    const now = meteo.now && fetchedAt !== null
+      ? {
+          condition: meteo.now.condition,
+          temperature: meteo.now.temperature,
+          unit: '°C',
+          observed_at: meteo.now.observedAt,
+          stale: at.getTime() - fetchedAt > WEATHER_MAX_AGE_MS,
+        }
+      : null;
+    return { now, forecast, forecast_at: forecast.length && fetchedAt !== null ? new Date(fetchedAt).toISOString() : null };
+  }
   const entity = weatherEntity();
   if (!client || !entity) return undefined;
   if (isMapDemo() && !process.env.BURROW_WEATHER_ENTITY?.trim()) {
