@@ -35,7 +35,7 @@ export function TimerButtonView({ beside, onOpen }: { beside: boolean; onOpen: (
       onClick={(event) => onOpen(event.currentTarget.closest<HTMLElement>('[data-wall="stage"]'))}
     >
       <KitPicture place="mark" name="timer" on="ground" size={beside ? 48 : 52} />
-      {beside ? <i className="wall-ts-plus" aria-hidden="true">+</i> : <b>TIMER</b>}
+      {beside ? <i className="wall-ts-plus" aria-hidden="true">+</i> : <b>Timer</b>}
     </button>
   );
 }

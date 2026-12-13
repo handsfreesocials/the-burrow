@@ -51,8 +51,10 @@
   /* Palatino-family serif. Every device in this house is Apple, so this
      resolves to Iowan Old Style and needs no web font — which keeps the
      app renderable with zero external fetches. */
-  --display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --body:    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  /* The Peters' look (clean and bright): Plus Jakarta Sans, bundled with the app
+     (@fontsource, imported in main.tsx), so it still renders with zero external fetches. */
+  --display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --body:    'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --track: .26em;   /* letterspacing for caps labels */
 
   /* The hand a child writes in — Owlery letter content only. Ships on every
@@ -84,15 +86,15 @@
      look follows the season through the theme tokens it reads, and these
      only carry the approved mockup's fixed light, shade and Pat's glow.
      The wall draws in one stack: P052 is the Palatino-style face the Pi has. */
-  --wall-serif: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --wall-foil:    #ffe9a6;               /* the gold foil's bright stop on THE BURROW */
-  --wall-speck-1: rgba(255,255,255,.10); /* the ground's flecks, and the doors' top light */
-  --wall-speck-2: rgba(255,255,255,.07);
-  --wall-speck-3: rgba(255,255,255,.06);
-  --wall-shade-1: rgba(0,0,0,.18);       /* a card's outer mat */
-  --wall-shade-2: rgba(0,0,0,.45);       /* a card's and a door's drop shadow */
-  --wall-shade-3: rgba(0,0,0,.25);       /* a door's inner mat */
-  --wall-shade-4: rgba(0,0,0,.22);       /* a door's foot */
+  --wall-serif: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --wall-foil:    #1b2330;               /* the house name: flat ink in the clean look */
+  --wall-speck-1: rgba(255,255,255,0);   /* no flecks on the clean ground */
+  --wall-speck-2: rgba(255,255,255,0);
+  --wall-speck-3: rgba(255,255,255,0);
+  --wall-shade-1: rgba(27,35,48,0);      /* no outer mat */
+  --wall-shade-2: rgba(27,35,48,.08);    /* a soft card shadow */
+  --wall-shade-3: rgba(27,35,48,0);
+  --wall-shade-4: rgba(27,35,48,0);
   --pat-glow-1:    #fff8dc;
   --pat-glow-2:    #f6c95a;
   --pat-glow-3:    #9ff0e2;
@@ -143,64 +145,69 @@
 /* ---------------- BASE ---------------- */
 :root[data-theme="base"],
 :root:not([data-theme]) {
+  /* The Peters' everyday look: clean and bright (mockup A, chosen 2026-12-13). */
   /* ground */
-  --bg:         #0d3b39;   /* deep teal — the page */
-  --bg-2:       #0a302e;
+  --bg:         #eef2f6;   /* soft grey — the page */
+  --bg-2:       #e4e9ef;
 
   /* card surfaces */
-  --surface:    #f8f0de;   /* cream — the printed card */
-  --surface-2:  #f0e4c9;
-  --surface-3:  #e6d5b2;
+  --surface:    #ffffff;
+  --surface-2:  #f3f5f8;
+  --surface-3:  #e6eaf0;
 
   /* rules and keylines */
-  --line:       #c9a227;   /* gold */
-  --line-soft:  #d9c48f;
+  --line:       #d5dce5;
+  --line-soft:  #e6eaf0;
 
   /* ink ON A CARD */
-  --ink:        #1c2a29;
-  --ink-2:      #5c5340;
-  --ink-3:      #7a6f56;   /* decoration only, never text */
+  --ink:        #1b2330;
+  --ink-2:      #5b6575;
+  --ink-3:      #8a93a3;   /* decoration only, never text */
 
-  /* ink ON THE GROUND */
-  --on-bg:      #f8f0de;
-  --on-bg-2:    #dcc99a;
-  --on-bg-3:    #b7a679;
-  --on-accent:  #e8b93f;   /* accent legible on the ground */
-  --on-ok:      #8fd0a8;   /* success legible on the ground */
+  /* ink ON THE GROUND (the ground is light, so this ink is dark) */
+  --on-bg:      #1b2330;
+  --on-bg-2:    #5b6575;
+  --on-bg-3:    #6b7585;
+  --on-accent:  #2558b8;   /* accent legible on the ground */
+  --on-ok:      #167a53;   /* success legible on the ground */
 
   /* accents */
-  --accent:     #8e2b2b;   /* oxblood — actions, counts, CTA */
-  --accent-ink: #8e2b2b;   /* accent TEXT on cream, including surface-3 */
-  --accent-2:   #0f4c4a;   /* deep teal — success, secondary */
-  --gold:       #b8912a;
-  --gold-ink:   #735614;   /* readable on the deepest cream */
-  --disabled-bg: #e6d5b2;
-  --disabled-ink: #5c5340;
-  --disabled-line: #735614;
+  --accent:     #2f6fde;   /* blue — actions, rings, CTA */
+  --accent-ink: #2558b8;   /* accent TEXT on white */
+  --accent-2:   #167a53;   /* green — success, secondary */
+  --gold:       #f0b429;   /* coins and finished rings */
+  --gold-ink:   #7a5200;
+  --disabled-bg: #e6eaf0;
+  --disabled-ink: #5b6575;
+  --disabled-line: #8a93a3;
 
-  /* The Calendar — one hue per feed, in BOTH ink scales.
-     --cal-*    the feed's ink ON A CARD (a day cell, the day detail)
-     --on-cal-* the same feed's ink ON THE GROUND (the legend, the masthead)
-     family is derived from --accent-2 / --on-ok, work from --accent / --on-accent. */
-  --cal-family:    #0f4c4a;
-  --cal-work:      #8e2b2b;
-  --cal-today:     #8e2b2b;
-  --on-cal-family: #8fd0a8;
-  --on-cal-work:   #e8b93f;
-  --on-cal-today:  #e8b93f;
+  /* The Calendar — one hue per feed, in BOTH ink scales. */
+  --cal-family:    #167a53;
+  --cal-work:      #2558b8;
+  --cal-today:     #2f6fde;
+  --on-cal-family: #167a53;
+  --on-cal-work:   #2558b8;
+  --on-cal-today:  #2558b8;
 
-  --glow:       rgba(201,162,39,.22);
-  --glow-2:     rgba(142,43,43,.18);
-  /* The page behind a pop-up: --bg at .78, the More sheet's backdrop as one colour. */
-  --backdrop:   rgba(13,59,57,.78);
-  --shadow:     5px 5px 0 rgba(12,44,42,.45);
-  --shadow-sm:  2px 2px 0 rgba(12,44,42,.45);
+  --glow:       rgba(47,111,222,.16);
+  --glow-2:     rgba(47,111,222,.10);
+  --backdrop:   rgba(27,35,48,.45);
+  --shadow:     0 2px 10px rgba(27,35,48,.08);
+  --shadow-sm:  0 1px 4px rgba(27,35,48,.08);
 
-  /* Marauder's Map */
-  --candle:      #e8b93f;
-  --candle-halo: rgba(232,185,63,.28);
-  --wash:        rgba(232,185,63,.16);
+  /* Map */
+  --candle:      #f0b429;
+  --candle-halo: rgba(240,180,41,.28);
+  --wash:        rgba(240,180,41,.16);
   --parch-stain: rgba(122,111,86,.08);
+
+  /* The clean look's own pieces (wall-clean.css) */
+  --clean-chip:     #ffffff;
+  --clean-note:     #fff2a8;
+  --clean-note-ink: #3a3200;
+  --clean-coin:     #fff3d1;
+  --clean-coin-ink: #7a5200;
+  --clean-wait:     #e8f0fd;
 }
 
 /* ---------------- HALLOWEEN ---------------- */
