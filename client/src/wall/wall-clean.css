@@ -125,3 +125,15 @@ html.wall-doc body { background-color: var(--bg); }
 /* ---------- coins ---------- */
 .wall-koin { background: var(--clean-coin); color: var(--clean-coin-ink); }
 .wall[data-places~="weather"] .wall-word small:not(.wall-lost) { text-transform: none; }
+
+/* ---------- the doors' views ---------- */
+/* One face everywhere, and no letter-spaced capitals anywhere on the wall in this look. */
+.wall-view { --display: var(--wall-serif); --body: var(--wall-serif); --hand: var(--wall-serif); }
+.app.panel.wall * { letter-spacing: normal !important; }
+.wall-view-name h1 { color: var(--on-bg); font-weight: 800; }
+.wall-view-name .wall-door-icon { stroke: var(--accent); }
+.wall-home-btn, .wall-page-btn { border-radius: 20px; }
+.wall-page-btn small { text-transform: none; }
+
+/* THE HOUSE (the Map) stays off the dock until the Sonos lane is built. */
+.wall-door-slot:has(> [data-wall-door="house"]) { display: none; }

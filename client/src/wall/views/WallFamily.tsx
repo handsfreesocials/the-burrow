@@ -21,7 +21,6 @@ import type { WallAutoView } from './auto-view.ts';
 
 export const FAMILY_PAGES: readonly WallPage[] = [
   { id: 'tasks', label: 'Tasks' },
-  { id: 'more', label: 'Verses · typing · TV' },
 ];
 
 /**
