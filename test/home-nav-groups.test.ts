@@ -120,13 +120,14 @@ describe('ISC-19 the phone bar: five slots, short words, the same for everyone',
 
 describe('ISC-20 every module in the registry keeps a door', () => {
   test('every registry module hangs in the sidebar groups, and in the More sheet', () => {
-    expect(MODULES.length).toBe(8);
+    // Nine with the Family Hub, which has no phone page (its lists live in Notion), so no door.
+    expect(MODULES.length).toBe(9);
     const desk = groupNavigation(ADMIN_NAV);
     const deskHrefs = new Set([...desk.groups.flatMap((group) => group.items), ...(desk.keeper ? [desk.keeper] : [])].map(({ href }) => href));
     const sheet = renderToStaticMarkup(createElement(MobileNavigation, {
       nav: ADMIN_NAV, path: '/', open: true, onOpenChange: () => undefined, onNavigate: () => undefined,
     }));
-    for (const module of MODULES) {
+    for (const module of MODULES.filter((m) => m.nav.href !== '')) {
       expect(deskHrefs.has(module.nav.href), `${module.id} has a sidebar door`).toBe(true);
       expect(sheet, `${module.id} has a More-sheet door`).toContain(`href="${module.nav.href}"`);
     }
@@ -144,6 +145,6 @@ describe('ISC-20 every module in the registry keeps a door', () => {
   test('the grouping names each registry door exactly once', () => {
     const named = NAV_GROUPS.flatMap((group) => group.hrefs);
     expect(new Set(named).size).toBe(named.length);
-    for (const module of MODULES) expect(named, module.id).toContain(module.nav.href);
+    for (const module of MODULES.filter((m) => m.nav.href !== '')) expect(named, module.id).toContain(module.nav.href);
   });
 });

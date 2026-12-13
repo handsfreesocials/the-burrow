@@ -281,7 +281,7 @@ describe('ISC-29 and ISC-30 each door opens a full-stage view with one Home cont
         const homes = html.match(/<button[^>]*data-wall-home=""[^>]*>/g) ?? [];
         expect(homes).toHaveLength(1);
         expect(homes[0]).toContain('type="button"');
-        expect(html).toContain('HOME</span>');
+        expect(html).toContain('Home</span>');
       }
     });
   }
@@ -325,23 +325,14 @@ describe('ISC-33 THE DAY opens today\'s calendar with the Pensieve\'s photos and
 });
 
 describe('ISC-32 FAMILY opens the tasks board for every child, ticking behind her PIN', () => {
-  test('family: the full board, every child, a PIN on each face, and the second page', () => {
+  // The Peters' build drops the second page (verses, typing, TV): Chores is the tasks board alone.
+  test('family: the full board, every child, a PIN on each face', () => {
     const html = render('family');
     expect(html).toContain('aria-label="Tasks board"');
     expect(html).toContain('Open Nora’s list with a PIN');
     expect(html).toContain('Open Eli’s list with a PIN');
     expect(html).toContain('Tap your face, then your PIN, to tick your list.');
-    expect(html).toContain('aria-label="The Remembrall"');
-    expect(html).toContain('3 <small>due</small>');
-    expect(html).toContain('5 · 4 min');
-    expect(html).toContain('telly-panel');
-    expect(html).toMatch(/data-wall-page="more"/);
-  });
-
-  test('family: the page buttons tell the page shown by a word, not colour alone', () => {
-    const html = render('family');
-    expect(html).toMatch(/aria-pressed="true"[^>]*data-wall-page="tasks"[^>]*><span>Tasks<\/span><small>showing<\/small>/);
-    expect(html).toMatch(/aria-pressed="false"[^>]*data-wall-page="more"[^>]*><span>[^<]+<\/span><small>tap to show<\/small>/);
+    expect(html).not.toMatch(/data-wall-page="more"/);
   });
 });
 
