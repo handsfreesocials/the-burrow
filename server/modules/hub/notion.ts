@@ -1,0 +1,187 @@
+/**
+ * The Family Hub's Notion side: the "Wall inbox" and "Shopping" databases in
+ * the family's Notion (page "Family Hub"). The Pi reads both and writes back
+ * the wall's taps. Notion is the one home for both lists, so nothing here is
+ * stored on the Pi: the copy below is in memory and read again every minute.
+ *
+ * Config (.env): BURROW_NOTION_TOKEN (an internal integration's secret, with
+ * the integration connected to the Family Hub page), BURROW_NOTION_INBOX_DB and
+ * BURROW_NOTION_SHOPPING_DB (the two database ids).
+ */
+
+export const NOTION_VERSION = '2022-06-28';
+/** How often the lists are read again while the wall is read. */
+export const HUB_EVERY_MS = 60_000;
+/** After a failed read, the next try waits this long. */
+export const HUB_RETRY_MS = 30_000;
+
+export type HubConfig = { token: string; inboxDb: string; shoppingDb: string };
+
+export type InboxItem = {
+  id: string;
+  item: string;
+  type: 'Calendar' | 'Shopping' | 'Chore' | 'Note' | null;
+  from: string | null;
+  when: string | null;
+  details: string | null;
+};
+export type ShoppingItem = { id: string; item: string; aisle: string | null };
+
+export type HubView = {
+  /** False when Notion has not been read yet, or the last read failed and nothing is held. */
+  live: boolean;
+  inbox: InboxItem[];
+  shopping: ShoppingItem[];
+};
+
+const ID = /^[0-9a-f]{32}$/;
+const normId = (raw: string | undefined): string | null => {
+  const id = raw?.trim().replace(/-/g, '').toLowerCase();
+  return id && ID.test(id) ? id : null;
+};
+
+/** The hub's settings, or null while it is not set up (the card then says how). */
+export function hubConfig(env: Record<string, string | undefined> = process.env): HubConfig | null {
+  const token = env.BURROW_NOTION_TOKEN?.trim();
+  const inboxDb = normId(env.BURROW_NOTION_INBOX_DB);
+  const shoppingDb = normId(env.BURROW_NOTION_SHOPPING_DB);
+  if (!token || !inboxDb || !shoppingDb) return null;
+  return { token, inboxDb, shoppingDb };
+}
+
+/** A Notion page id as the wall may send it back: 32 hex digits, dashes allowed. */
+export function pageId(raw: unknown): string | null {
+  return typeof raw === 'string' ? normId(raw) : null;
+}
+
+// ---------------------------------------------------------------- reading Notion's answers
+
+const plain = (rich: unknown): string =>
+  Array.isArray(rich) ? rich.map((r) => (r && typeof r.plain_text === 'string' ? r.plain_text : '')).join('') : '';
+
+function title(props: Record<string, any>): string {
+  for (const p of Object.values(props)) if (p && p.type === 'title') return plain(p.title).trim();
+  return '';
+}
+
+const select = (p: any): string | null => (p && p.type === 'select' && p.select && typeof p.select.name === 'string' ? p.select.name : null);
+const TYPES = new Set(['Calendar', 'Shopping', 'Chore', 'Note']);
+
+export function inboxFrom(results: unknown): InboxItem[] {
+  if (!Array.isArray(results)) return [];
+  const out: InboxItem[] = [];
+  for (const page of results) {
+    const id = normId(page?.id);
+    const props = page?.properties;
+    if (!id || !props || typeof props !== 'object') continue;
+    const item = title(props);
+    if (!item) continue;
+    const type = select(props.Type);
+    const when = props.When?.type === 'date' && typeof props.When.date?.start === 'string' ? props.When.date.start : null;
+    const details = props.Details?.type === 'rich_text' ? plain(props.Details.rich_text).trim() || null : null;
+    out.push({ id, item: item.slice(0, 200), type: type && TYPES.has(type) ? (type as InboxItem['type']) : null, from: select(props.From), when, details });
+  }
+  return out;
+}
+
+export function shoppingFrom(results: unknown): ShoppingItem[] {
+  if (!Array.isArray(results)) return [];
+  const out: ShoppingItem[] = [];
+  for (const page of results) {
+    const id = normId(page?.id);
+    const props = page?.properties;
+    if (!id || !props || typeof props !== 'object') continue;
+    const item = title(props);
+    if (!item) continue;
+    out.push({ id, item: item.slice(0, 120), aisle: select(props.Aisle) });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- talking to Notion
+
+type Fetch = typeof fetch;
+
+function headers(cfg: HubConfig): Record<string, string> {
+  return { Authorization: `Bearer ${cfg.token}`, 'Notion-Version': NOTION_VERSION, 'Content-Type': 'application/json' };
+}
+
+async function call(cfg: HubConfig, path: string, method: string, body: unknown, fetcher: Fetch): Promise<any> {
+  const res = await fetcher(`https://api.notion.com/v1/${path}`, {
+    method,
+    headers: headers(cfg),
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`notion ${res.status}`);
+  return res.json();
+}
+
+/** The waiting inbox items and the unticked shopping, newest inbox first. */
+export async function readHub(cfg: HubConfig, fetcher: Fetch = fetch): Promise<Pick<HubView, 'inbox' | 'shopping'>> {
+  const [inbox, shopping] = await Promise.all([
+    call(cfg, `databases/${cfg.inboxDb}/query`, 'POST', {
+      filter: { property: 'Status', select: { equals: 'Waiting' } },
+      sorts: [{ timestamp: 'created_time', direction: 'descending' }],
+      page_size: 20,
+    }, fetcher),
+    call(cfg, `databases/${cfg.shoppingDb}/query`, 'POST', {
+      filter: { property: 'Done', checkbox: { equals: false } },
+      sorts: [{ timestamp: 'created_time', direction: 'ascending' }],
+      page_size: 100,
+    }, fetcher),
+  ]);
+  return { inbox: inboxFrom(inbox?.results), shopping: shoppingFrom(shopping?.results) };
+}
+
+/** Mark an inbox item Added or Dismissed. */
+export function setInboxStatus(cfg: HubConfig, id: string, status: 'Added' | 'Dismissed', fetcher: Fetch = fetch): Promise<unknown> {
+  return call(cfg, `pages/${id}`, 'PATCH', { properties: { Status: { select: { name: status } } } }, fetcher);
+}
+
+/** Tick a shopping item off. */
+export function tickShopping(cfg: HubConfig, id: string, fetcher: Fetch = fetch): Promise<unknown> {
+  return call(cfg, `pages/${id}`, 'PATCH', { properties: { Done: { checkbox: true } } }, fetcher);
+}
+
+/** Put an item on the shopping list, as the wall did it. */
+export function addShopping(cfg: HubConfig, item: string, fetcher: Fetch = fetch): Promise<unknown> {
+  return call(cfg, 'pages', 'POST', {
+    parent: { database_id: cfg.shoppingDb },
+    properties: {
+      Item: { title: [{ text: { content: item.slice(0, 120) } }] },
+      'Added by': { select: { name: 'Wall' } },
+    },
+  }, fetcher);
+}
+
+// ---------------------------------------------------------------- the copy held in memory
+
+type Held = { view: Pick<HubView, 'inbox' | 'shopping'> | null; triedAt: number | null; ok: boolean; reading?: Promise<void> };
+export const held: Held = { view: null, triedAt: null, ok: false };
+
+/** Read both lists once now; one read at a time; a failure keeps what was held. Never throws. */
+export function refreshHub(cfg: HubConfig, at: () => number = Date.now, fetcher: Fetch = fetch): Promise<void> {
+  if (held.reading) return held.reading;
+  held.triedAt = at();
+  held.reading = readHub(cfg, fetcher)
+    .then((view) => { held.view = view; held.ok = true; })
+    .catch(() => { held.ok = false; })
+    .finally(() => { held.reading = undefined; });
+  return held.reading;
+}
+
+export function hubDue(at: number): boolean {
+  if (held.reading) return false;
+  if (held.triedAt === null) return true;
+  return at - held.triedAt >= (held.ok ? HUB_EVERY_MS : HUB_RETRY_MS);
+}
+
+/** Take a tapped item off the held copy at once, so the wall moves before the next read. */
+export function forget(kind: 'inbox' | 'shopping', id: string): void {
+  if (!held.view) return;
+  held.view = {
+    inbox: kind === 'inbox' ? held.view.inbox.filter((i) => i.id !== id) : held.view.inbox,
+    shopping: kind === 'shopping' ? held.view.shopping.filter((i) => i.id !== id) : held.view.shopping,
+  };
+}

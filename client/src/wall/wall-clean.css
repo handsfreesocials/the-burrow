@@ -137,3 +137,55 @@ html.wall-doc body { background-color: var(--bg); }
 
 /* THE HOUSE (the Map) stays off the dock until the Sonos lane is built. */
 .wall-door-slot:has(> [data-wall-door="house"]) { display: none; }
+
+/* ---------- To approve: one waiting item, Add and ✕, then the shopping line ---------- */
+.wall-approve-empty-short { flex: none; min-height: 76px; }
+.wall-approve-row { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 8px 10px 8px 16px; border-radius: 16px; background: var(--clean-wait); }
+.wall-approve-words { flex: 1; min-width: 0; }
+.wall-approve-words small { display: block; font-size: 20px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-approve-words b { display: block; font-size: 26px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-approve-add {
+  flex: none; height: 64px; min-width: 96px; padding: 0 20px; border: 0; border-radius: 999px;
+  background: var(--accent); color: var(--surface); font: 800 24px var(--wall-serif); cursor: pointer; touch-action: manipulation;
+}
+.wall-approve-x {
+  flex: none; width: 64px; height: 64px; border: 2px solid var(--line); border-radius: 50%;
+  background: var(--surface); color: var(--ink); font: 700 24px var(--wall-serif); cursor: pointer; touch-action: manipulation;
+}
+.wall-approve-add:disabled, .wall-approve-x:disabled { opacity: .5; }
+.wall-approve-more {
+  flex: none; align-self: flex-start; margin: 0; padding: 0; border: 0; background: transparent;
+  font: 700 20px var(--wall-serif); color: var(--accent-ink); cursor: pointer;
+}
+.wall-approve-shop {
+  flex: none; margin-top: auto; display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 18px;
+  border: 0; border-radius: 16px; background: var(--surface-2); color: var(--ink); font: 700 22px var(--wall-serif); cursor: pointer; touch-action: manipulation;
+}
+.wall-approve-shop svg { flex: none; width: 30px; height: 30px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wall-approve-problem { flex: none; margin: 0; font-size: 20px; font-weight: 600; color: var(--accent-ink); }
+
+/* ---------- the hub's sheet over the board ---------- */
+.wall-hub-sheet { position: absolute; inset: 0; z-index: 45; display: grid; place-items: center; }
+.wall-hub-backdrop { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; background: var(--backdrop); cursor: pointer; }
+.wall-hub-card {
+  position: relative; width: 1500px; height: 900px; box-sizing: border-box; padding: 32px 40px; overflow: clip;
+  display: flex; flex-direction: column; gap: 18px; border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+}
+.wall-hub-head { flex: none; display: flex; align-items: center; justify-content: space-between; }
+.wall-hub-head h2 { margin: 0; font: 800 40px var(--wall-serif); }
+.wall-hub-close {
+  height: 72px; min-width: 150px; padding: 0 30px; border: 0; border-radius: 999px;
+  background: var(--accent); color: var(--surface); font: 800 28px var(--wall-serif); cursor: pointer;
+}
+.wall-hub-body { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 18px 28px; overflow: clip; }
+.wall-hub-body[data-kind="inbox"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wall-hub-aisle { min-width: 0; }
+.wall-hub-aisle h3 { margin: 4px 0 8px; font: 800 24px var(--wall-serif); color: var(--ink-2); }
+.wall-hub-items { display: flex; flex-direction: column; gap: 8px; }
+.wall-hub-item {
+  display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 16px; border: 0; border-radius: 14px;
+  background: var(--surface-2); color: var(--ink); font: 600 26px var(--wall-serif); text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.wall-hub-item:disabled { opacity: .5; }
+.wall-hub-box { flex: none; width: 34px; height: 34px; border: 3px solid var(--ink-3); border-radius: 10px; background: var(--surface); }
+.wall-hub-none { margin: 0; font-size: 28px; color: var(--ink-2); }

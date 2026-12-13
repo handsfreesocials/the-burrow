@@ -9,6 +9,7 @@ import { music } from './music/index.ts';
 import { pensieve } from './pensieve/index.ts';
 import { tasks } from './tasks/index.ts';
 import { map } from './map/index.ts';
+import { hub } from './hub/index.ts';
 
 /**
  * THE REGISTRY.
@@ -18,7 +19,7 @@ import { map } from './map/index.ts';
  * navigation, the home screen, the wall panel and the export — with no other
  * edit anywhere in the codebase. (ISC-42)
  */
-export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, calendar, music, pensieve, tasks, map];
+export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, calendar, music, pensieve, tasks, map, hub];
 
 // Tasks asks the registered modules for the daily habits they keep (the contract's `dailyHabits`).
 habitsFrom(() => MODULES);
@@ -55,7 +56,7 @@ export function navigation(
     : mods;
   return [
     { label: 'Home', glyph: '🏠', href: '/', order: 10 },
-    ...visibleModules.filter(m => !m.parentsOnly || viewer?.admin === true).map((m) => m.nav),
+    ...visibleModules.filter(m => m.nav.href !== '' && (!m.parentsOnly || viewer?.admin === true)).map((m) => m.nav),
     ...(viewer?.family === false
       ? []
       : [{ label: 'Family', glyph: '🃏', href: '/family', order: 90 }]),

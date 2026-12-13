@@ -788,6 +788,12 @@ export type MapWeather = {
   forecast_at: string | null;
 };
 export type MapPanelBlock = MapLiveState & { weather?: MapWeather };
+/** The Family Hub (Notion): waiting inbox items for the To approve card, and the unticked shopping. */
+export type HubInboxItem = { id: string; item: string; type: 'Calendar' | 'Shopping' | 'Chore' | 'Note' | null; from: string | null; when: string | null; details: string | null };
+export type HubShoppingItem = { id: string; item: string; aisle: string | null };
+export type HubPanelBlock =
+  | { configured: false }
+  | { configured: true; live: boolean; inbox: HubInboxItem[]; shopping: HubShoppingItem[] };
 export type TrainingMeal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 export type TrainingTrackerSet = {
   id: string;
@@ -3645,6 +3651,9 @@ export const api = {
   panelGroceryState: () =>
     call<GroceryPanelState>('/api/panel/m/grocery/state'),
   panelTasksToday: () => call<TasksBoard>('/api/panel/m/tasks/today'),
+  /** The Family Hub's wall taps (Notion): Add or dismiss a waiting item, tick a shopping item. */
+  panelHub: (kind: 'inbox' | 'shopping', id: string, action: 'add' | 'dismiss' | 'tick') =>
+    call<{ ok: boolean; message?: string }>(`/api/panel/m/hub/${kind}/${id}/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }),
   /** The login-free wall reads the session; its controls go through `tasksWall` with a parent's wall session. */
   panelZoneMode: () => call<ZoneModeView>('/api/panel/m/tasks/zone-mode'),
   openTasksWall: (user_id: string, pin: string) => call<TaskWallOpen>('/api/panel/m/tasks/open', {method:'POST',body:JSON.stringify({user_id,pin})}),
@@ -3725,6 +3734,7 @@ export const api = {
         telly?: TellyPanelBlock;
         typing?: TypingPanelBlock;
         pensieve?: PensievePanelBlock;
+        hub?: HubPanelBlock;
       };
     }>('/api/panel'),
   copyworkAssignments: (user?: string) =>

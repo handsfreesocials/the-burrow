@@ -61,6 +61,7 @@ export const KEEPER_SCOPES: readonly string[] = [
   'map:keeper', // The Marauder's Map — the mapping and the spells.
   'music:keeper', // Music — each person's home speaker, set by a parent.
   'pensieve:keeper', // Pensieve — who is who in the photos, set by a parent.
+  'hub:keeper', // Family Hub — no grown-up routes; the lists live in Notion. Parity.
 ];
 
 export const PARENTS_ONLY_MODULES: ReadonlySet<string> = new Set();
