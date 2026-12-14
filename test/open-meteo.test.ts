@@ -26,9 +26,25 @@ describe('Open-Meteo weather (no Home Assistant)', () => {
     expect(parsed.now).toEqual({ condition: 'rainy', temperature: 5.4, observedAt: '2026-12-13T23:00:00.000Z' });
     expect(parsed.days).toHaveLength(2);
     expect(parsed.days[1]).toEqual({ datetime: '2026-12-14T12:00:00Z', condition: 'sunny', temperature: 8.5, templow: 1 });
-    expect(parseOpenMeteo(null, new Date())).toEqual({ now: null, days: [] });
+    expect(parseOpenMeteo(null, new Date())).toEqual({ now: null, days: [], hours: [] });
   });
   test('the request asks for Celsius', () => {
     expect(openMeteoUrl({ lat: 55.83, lon: -3.22 })).toContain('temperature_unit=celsius');
+  });
+  test('the hours come with their rain chance and wind in mph (the weather sheet)', () => {
+    const url = openMeteoUrl({ lat: 55.83, lon: -3.22 });
+    expect(url).toContain('wind_speed_unit=mph');
+    expect(url).toContain('precipitation_probability');
+    const parsed = parseOpenMeteo({
+      hourly: {
+        time: ['2026-12-14T15:00', '2026-12-14T16:00', 'nonsense'],
+        temperature_2m: [6.2, 5.1, 1], precipitation_probability: [20, 140, 1], weather_code: [61, 3, 0],
+        wind_speed_10m: [12.4, 9.6, 1], wind_gusts_10m: [27.9, null, 1], is_day: [1, 0, 1],
+      },
+    }, new Date('2026-12-14T15:10:00Z'));
+    expect(parsed.hours).toEqual([
+      { at: '2026-12-14T15:00:00.000Z', condition: 'rainy', temperature: 6.2, rain: 20, wind: 12, gust: 28 },
+      { at: '2026-12-14T16:00:00.000Z', condition: 'cloudy', temperature: 5.1, rain: null, wind: 10, gust: null },
+    ]);
   });
 });

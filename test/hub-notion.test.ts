@@ -62,7 +62,7 @@ describe('day to-dos', () => {
     expect(dayAndTime('2026-12-14T08:00:00.000+00:00', 'Europe/London')).toEqual({ day: '2026-12-14', time: '08:00' });
     expect(dayAndTime('2026-07-01T23:30:00.000+00:00', 'Europe/London')).toEqual({ day: '2026-07-02', time: '00:30' });
   });
-  test('to-dos come back by day, timed first, ticked ones kept with their tick; undated ones dropped', () => {
+  test('to-dos come back by day, timed first, ticked ones kept with their tick; undated ones last, as any-time jobs', () => {
     const page = (id: string, item: string, start: string | null, done = false) => ({
       id, properties: { Item: t(item), Done: { type: 'checkbox', checkbox: done }, Date: { type: 'date', date: start ? { start } : null } },
     });
@@ -76,10 +76,36 @@ describe('day to-dos', () => {
       ['2026-12-14', '08:00', 'Reindeer', true],
       ['2026-12-14', '09:00', 'Garden + BBQ area', false],
       ['2026-12-17', null, 'ASDA Xmas bed', false],
+      [null, null, 'Some day', false],
     ]);
   });
   test('the to-do list is optional: set, it is read', () => {
     expect(hubConfig({ BURROW_NOTION_TOKEN: 'x', BURROW_NOTION_INBOX_DB: 'a'.repeat(32), BURROW_NOTION_SHOPPING_DB: 'b'.repeat(32), BURROW_NOTION_TODOS_DB: '436331cc3b8e81f89445c5f338bfcf46' })?.todosDb)
       .toBe('436331cc3b8e81f89445c5f338bfcf46');
+  });
+});
+
+describe('the hub\'s wall taps', () => {
+  test('answer only the house\'s own networks', async () => {
+    const { hub } = await import('../server/modules/hub/index.ts');
+    const saved = { nets: process.env.BURROW_WALL_NETS, token: process.env.BURROW_NOTION_TOKEN };
+    process.env.BURROW_WALL_NETS = '127.0.0.1';
+    delete process.env.BURROW_NOTION_TOKEN;
+    try {
+      const tap = (ip: string) => hub.panelApi!({
+        db: null as never,
+        req: new Request('http://wall/x', { method: 'POST' }),
+        ip,
+        method: 'POST',
+        subPath: `/todo/${'a'.repeat(32)}/tick`,
+        body: (async () => ({})) as never,
+      });
+      expect((await tap('203.0.113.9'))!.status).toBe(404);
+      // From the house it gets as far as asking for Notion, which this test has not set.
+      expect((await tap('127.0.0.1'))!.status).toBe(409);
+    } finally {
+      if (saved.nets === undefined) delete process.env.BURROW_WALL_NETS; else process.env.BURROW_WALL_NETS = saved.nets;
+      if (saved.token !== undefined) process.env.BURROW_NOTION_TOKEN = saved.token;
+    }
   });
 });

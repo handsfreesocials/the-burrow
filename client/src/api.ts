@@ -781,7 +781,11 @@ export function isMapSpeakerCandidate(id: string): boolean {
 /** One day ahead on the wall (run ISA wall-kit F3, ISC-31): the sky in a word, the high and the low. */
 export type MapWeatherDay = { day: string; condition: string; high: number | null; low: number | null };
 /** The wall's weather (F3, ISC-30 to ISC-33): now, with its age, and the days ahead. Lane D3 fills it. */
+/** One hour ahead (the Peters' build, Open-Meteo): °C, rain chance in %, wind and gusts in mph. */
+export type MapWeatherHour = { at: string; condition: string | null; temperature: number | null; rain: number | null; wind: number | null; gust: number | null };
 export type MapWeather = {
+  /** The coming hours from this one, for the sheet the header's weather opens; absent without Open-Meteo. */
+  hours?: MapWeatherHour[];
   now: { condition: string; temperature: number | null; unit: string | null; observed_at: string | null; stale: boolean } | null;
   forecast: MapWeatherDay[];
   /** When the house gave the forecast, or null with none; the wall withholds a forecast held over two hours (ISC-32). */
@@ -795,7 +799,7 @@ export type HubPanelBlock =
   | { configured: false }
   | { configured: true; live: boolean; problem?: string | null; inbox: HubInboxItem[]; shopping: HubShoppingItem[]; todos?: HubDayTodo[] };
 /** A to-do for one day (Notion "Day to-dos"), shown at the bottom of that day. */
-export type HubDayTodo = { id: string; item: string; day: string; time: string | null; done: boolean; details: string | null };
+export type HubDayTodo = { id: string; item: string; day: string | null; time: string | null; done: boolean; details: string | null };
 export type TrainingMeal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 export type TrainingTrackerSet = {
   id: string;

@@ -30,8 +30,8 @@ export type ShoppingItem = { id: string; item: string; aisle: string | null };
 export type DayTodo = {
   id: string;
   item: string;
-  /** The family's own day, YYYY-MM-DD in BURROW_TZ. */
-  day: string;
+  /** The family's own day, YYYY-MM-DD in BURROW_TZ, or null for a job with no day ("any time"). */
+  day: string | null;
   /** '08:00' when a time was given, else null. */
   time: string | null;
   done: boolean;
@@ -135,12 +135,12 @@ export function todosFrom(results: unknown, tz: string = zone()): DayTodo[] {
     const item = title(props);
     const start = props.Date?.type === 'date' && typeof props.Date.date?.start === 'string' ? props.Date.date.start : null;
     const when = start ? dayAndTime(start, tz) : null;
-    if (!item || !when) continue;
+    if (!item || (start && !when)) continue;
     const details = props.Details?.type === 'rich_text' ? plain(props.Details.rich_text).trim() || null : null;
-    out.push({ id, item: item.slice(0, 160), day: when.day, time: when.time, done: props.Done?.type === 'checkbox' && props.Done.checkbox === true, details });
+    out.push({ id, item: item.slice(0, 160), day: when?.day ?? null, time: when?.time ?? null, done: props.Done?.type === 'checkbox' && props.Done.checkbox === true, details });
   }
-  // By day, then timed first in clock order, then the rest as written.
-  return out.sort((a, b) => a.day.localeCompare(b.day) || (a.time ?? '99').localeCompare(b.time ?? '99'));
+  // By day (jobs with no day last), then timed first in clock order, then the rest as written.
+  return out.sort((a, b) => (a.day ?? '9999').localeCompare(b.day ?? '9999') || (a.time ?? '99').localeCompare(b.time ?? '99'));
 }
 
 /** Today's day key, shifted by whole days, in the family's zone. */
@@ -174,9 +174,21 @@ async function call(cfg: HubConfig, path: string, method: string, body: unknown,
 export async function readHub(cfg: HubConfig, fetcher: Fetch = fetch, at: number = Date.now()): Promise<Pick<HubView, 'inbox' | 'shopping' | 'todos'>> {
   const todos = cfg.todosDb
     ? call(cfg, `databases/${cfg.todosDb}/query`, 'POST', {
-      filter: { and: [
-        { property: 'Date', date: { on_or_after: dayFrom(at, -7) } },
-        { property: 'Date', date: { on_or_before: dayFrom(at, 42) } },
+      // The week's strips want the days around now, done or not; the To-do card
+      // wants every job still open, however late, and the ones with no day.
+      filter: { or: [
+        { and: [
+          { property: 'Date', date: { on_or_after: dayFrom(at, -7) } },
+          { property: 'Date', date: { on_or_before: dayFrom(at, 42) } },
+        ] },
+        { and: [
+          { property: 'Done', checkbox: { equals: false } },
+          { property: 'Date', date: { on_or_before: dayFrom(at, 42) } },
+        ] },
+        { and: [
+          { property: 'Done', checkbox: { equals: false } },
+          { property: 'Date', date: { is_empty: true } },
+        ] },
       ] },
       sorts: [{ property: 'Date', direction: 'ascending' }],
       page_size: 100,

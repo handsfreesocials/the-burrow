@@ -39,22 +39,27 @@ export function skyFromCode(code: unknown, isDay = true): HAWeatherCondition | n
   return null;
 }
 
+/** One hour ahead: the sky, °C, the chance of rain in %, the wind and its gusts in mph. */
+export type OpenMeteoHour = { at: string; condition: HAWeatherCondition | null; temperature: number | null; rain: number | null; wind: number | null; gust: number | null };
+
 export type OpenMeteoHeld = {
   now: { condition: HAWeatherCondition; temperature: number | null; observedAt: string } | null;
   days: HAForecastDay[];
+  /** The hours from the read's own hour, a day of them (the Peters' build: tap the weather). */
+  hours: OpenMeteoHour[];
   fetchedAt: number | null;
   triedAt: number | null;
   ok: boolean;
   reading?: Promise<void>;
 };
 
-export const held: OpenMeteoHeld = { now: null, days: [], fetchedAt: null, triedAt: null, ok: false };
+export const held: OpenMeteoHeld = { now: null, days: [], hours: [], fetchedAt: null, triedAt: null, ok: false };
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 200 ? v : null);
 
 /** Open-Meteo's answer, narrowed to what the wall reads; anything unexpected is dropped. */
-export function parseOpenMeteo(body: unknown, at: Date): Pick<OpenMeteoHeld, 'now' | 'days'> {
-  const out: Pick<OpenMeteoHeld, 'now' | 'days'> = { now: null, days: [] };
+export function parseOpenMeteo(body: unknown, at: Date): Pick<OpenMeteoHeld, 'now' | 'days' | 'hours'> {
+  const out: Pick<OpenMeteoHeld, 'now' | 'days' | 'hours'> = { now: null, days: [], hours: [] };
   if (!body || typeof body !== 'object') return out;
   const b = body as Record<string, any>;
   const cur = b.current;
@@ -82,6 +87,24 @@ export function parseOpenMeteo(body: unknown, at: Date): Pick<OpenMeteoHeld, 'no
       });
     }
   }
+  const h = b.hourly;
+  if (h && Array.isArray(h.time)) {
+    const pct = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? Math.round(v) : null);
+    for (let i = 0; i < h.time.length && out.hours.length < 48; i++) {
+      const time = h.time[i];
+      if (typeof time !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(time)) continue;
+      const wind = num(h.wind_speed_10m?.[i]);
+      const gust = num(h.wind_gusts_10m?.[i]);
+      out.hours.push({
+        at: new Date(`${time}:00Z`).toISOString(),
+        condition: skyFromCode(h.weather_code?.[i], h.is_day?.[i] !== 0),
+        temperature: num(h.temperature_2m?.[i]),
+        rain: pct(h.precipitation_probability?.[i]),
+        wind: wind === null ? null : Math.round(wind),
+        gust: gust === null ? null : Math.round(gust),
+      });
+    }
+  }
   return out;
 }
 
@@ -92,6 +115,9 @@ export function openMeteoUrl(place: OpenMeteoPlace): string {
     longitude: String(place.lon),
     current: 'temperature_2m,weather_code,is_day',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+    hourly: 'temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,is_day',
+    forecast_hours: '30',
+    wind_speed_unit: 'mph',
     timezone: 'GMT',
     forecast_days: '10',
     temperature_unit: 'celsius',
@@ -109,6 +135,7 @@ export function readOpenMeteo(place: OpenMeteoPlace, at: () => number = Date.now
       const parsed = parseOpenMeteo(await res.json(), new Date(at()));
       held.now = parsed.now;
       held.days = parsed.days;
+      held.hours = parsed.hours;
       held.fetchedAt = at();
       held.ok = true;
     })

@@ -52,7 +52,15 @@ export type WeatherView = {
    * (ISC-32), as it rechecks the reading now.
    */
   forecast_at: string | null;
+  /**
+   * The Peters' build: the coming hours, from this hour on (Open-Meteo only),
+   * for the sheet the header's weather opens. °C, rain chance in %, wind in mph.
+   */
+  hours?: WeatherHourView[];
 };
+
+/** One hour ahead: shaped like `MapWeatherHour` in `client/src/api.ts`. */
+export type WeatherHourView = { at: string; condition: string | null; temperature: number | null; rain: number | null; wind: number | null; gust: number | null };
 
 /** Weather older than this is not current (ISC-32). */
 export const WEATHER_MAX_AGE_MS = 2 * 60 * 60 * 1_000;
@@ -208,7 +216,12 @@ export function panelWeather(_db: DB, client: HomeAssistantClient | undefined, a
           stale: at.getTime() - fetchedAt > WEATHER_MAX_AGE_MS,
         }
       : null;
-    return { now, forecast, forecast_at: forecast.length && fetchedAt !== null ? new Date(fetchedAt).toISOString() : null };
+    // From the start of this hour; none once the read is over two hours old (ISC-32's rule for the days).
+    const hourStart = at.getTime() - (at.getTime() % 3_600_000);
+    const hours = fetchedAt !== null && at.getTime() - fetchedAt <= WEATHER_MAX_AGE_MS
+      ? meteo.hours.filter((hour) => Date.parse(hour.at) >= hourStart).slice(0, 24)
+      : [];
+    return { now, forecast, forecast_at: forecast.length && fetchedAt !== null ? new Date(fetchedAt).toISOString() : null, hours };
   }
   const entity = weatherEntity();
   if (!client || !entity) return undefined;

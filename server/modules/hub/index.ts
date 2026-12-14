@@ -1,6 +1,7 @@
 import type { Actor } from '../../auth.ts';
 import { audit } from '../../audit.ts';
 import { json } from '../../lib/http.ts';
+import { inNets } from '../../lib/nets.ts';
 import type { BurrowModule, PanelApiCtx, ViewCtx } from '../../module.ts';
 import {
   addShopping,
@@ -48,6 +49,8 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (ctx.method !== 'POST') return null;
   const m = ROUTE.exec(ctx.subPath);
   if (!m) return null;
+  // Wall writes come only from the house's own networks (BURROW_WALL_NETS), as every wall write does.
+  if (!inNets(ctx.ip, process.env.BURROW_WALL_NETS)) return json({ ok: false, message: 'no such panel route' }, { status: 404 });
   const [, kind, rawId, action] = m;
   const id = pageId(rawId);
   const cfg = hubConfig();
