@@ -224,3 +224,38 @@ html.wall-doc body { background-color: var(--bg); }
 .app.panel.wall .wall-todo-more { margin: 12px 0 0; font-size: 20px; font-weight: 600; color: var(--accent-ink); }
 .app.panel.wall .wall-todo-empty { margin: 60px 0 0; text-align: center; font-size: 26px; line-height: 1.4; color: var(--ink-2); }
 .app.panel.wall .wall-todo-empty b { display: block; font-size: 34px; font-weight: 800; color: var(--ink); }
+
+/* ---------- colour: faint pastel cards with soft outlines (approved 2026-12-14) ----------
+   Each home card and door has its own tint and a 2 px outline a shade deeper.
+   Rows and chips inside stay white so they read on the tint. In a seasonal
+   look the tint tokens are unset, so every rule falls back to that look's own
+   surface and line. */
+.wall-card, .wall-door { --card-tint: var(--surface); --card-line: var(--line); }
+.wall-card[data-wall-card="today"]   { --card-tint: var(--tint-sky, var(--surface));   --card-line: var(--tint-sky-line, var(--line)); }
+.wall-card[data-wall-card="tasks"]   { --card-tint: var(--tint-mint, var(--surface));  --card-line: var(--tint-mint-line, var(--line)); }
+.wall-card[data-wall-card="music"]   { --card-tint: var(--tint-lav, var(--surface));   --card-line: var(--tint-lav-line, var(--line)); }
+.wall-card[data-wall-card="photo"]   { --card-tint: var(--tint-peach, var(--surface)); --card-line: var(--tint-peach-line, var(--line)); }
+.wall-card[data-wall-card="approve"] { --card-tint: var(--tint-rose, var(--surface));  --card-line: var(--tint-rose-line, var(--line)); }
+.wall-door[data-wall-door="day"]     { --card-tint: var(--tint-sky, var(--surface));   --card-line: var(--tint-sky-line, var(--line)); }
+.wall-door[data-wall-door="family"]  { --card-tint: var(--tint-lemon, var(--surface)); --card-line: var(--tint-lemon-line, var(--line)); }
+.wall-home .wall-card, .wall-home .wall-door {
+  background-color: var(--card-tint);
+  box-shadow: 0 0 0 2px var(--card-line), var(--shadow-sm);
+}
+.wall-note-slip { box-shadow: 0 0 0 2px var(--tint-lemon-line, var(--line)), var(--shadow-sm); }
+.wall-home .wall-chip, .wall-home .wall-ctl-small, .wall-home .wall-approve-empty { background-color: var(--surface); box-shadow: 0 0 0 1.5px var(--line-soft); }
+.wall-home .wall-ts-button, .wall-home .wall-wx-open { background-color: var(--surface); box-shadow: 0 0 0 2px var(--line); border-radius: 20px; }
+.app.panel.wall .wall-todo-row { border-bottom-color: var(--line-soft); }
+
+/* the week: each weekday its own tint on its head, and its outline round the column */
+.wall-week-day { --wk: var(--surface); --wk-line: var(--line); }
+.wall-week-day[data-weekday="0"] { --wk: var(--tint-sky, var(--surface));   --wk-line: var(--tint-sky-line, var(--line)); }
+.wall-week-day[data-weekday="1"] { --wk: var(--tint-mint, var(--surface));  --wk-line: var(--tint-mint-line, var(--line)); }
+.wall-week-day[data-weekday="2"] { --wk: var(--tint-lav, var(--surface));   --wk-line: var(--tint-lav-line, var(--line)); }
+.wall-week-day[data-weekday="3"] { --wk: var(--tint-peach, var(--surface)); --wk-line: var(--tint-peach-line, var(--line)); }
+.wall-week-day[data-weekday="4"] { --wk: var(--tint-rose, var(--surface));  --wk-line: var(--tint-rose-line, var(--line)); }
+.wall-week-day[data-weekday="5"] { --wk: var(--tint-lemon, var(--surface)); --wk-line: var(--tint-lemon-line, var(--line)); }
+.wall-week-day[data-weekday="6"] { --wk: var(--tint-aqua, var(--surface));  --wk-line: var(--tint-aqua-line, var(--line)); }
+.wall-week-day .wall-week-head:not(.is-today) { background-color: var(--wk); box-shadow: 0 0 0 2px var(--wk-line); }
+.wall-week-day .wall-week-head.is-today { background-color: var(--wk); }
+.wall-week-day .wall-week-paper:not(.is-unkept) { box-shadow: 0 0 0 2px var(--wk-line); }

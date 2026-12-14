@@ -342,7 +342,7 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
         const x = geo.colX(head.column);
         const cls = covered || model.unread && !read.data ? 'is-unread' : head.today ? 'is-today' : head.past ? 'is-past' : '';
         return (
-          <div key={head.day} className="wall-week-day" data-week-day={head.day}>
+          <div key={head.day} className="wall-week-day" data-week-day={head.day} data-weekday={head.column}>
             <div className={`wall-week-paper ${cls}${head.kept !== 'kept' ? ' is-unkept' : ''}`.trim()} style={{ left: x, top: geo.bandTop, width: geo.colW, height: geo.bottom - geo.bandTop }} />
             {head.today ? <div className="wall-week-ttab" aria-hidden="true" style={{ left: x + geo.colW / 2, top: HEAD_T - 29 }}>TODAY</div> : null}
             <button

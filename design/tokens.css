@@ -147,7 +147,7 @@
 :root:not([data-theme]) {
   /* The Peters' everyday look: clean and bright (mockup A, chosen 2026-12-13). */
   /* ground */
-  --bg:         #eef2f6;   /* soft grey — the page */
+  --bg:         #f3f5f9;   /* soft grey — the page (lightened for the pastel cards, 2026-12-14) */
   --bg-2:       #e4e9ef;
 
   /* card surfaces */
@@ -209,6 +209,16 @@
   --clean-coin-ink: #7a5200;
   --clean-wait:     #e8f0fd;
   --clean-late:     #b3261e;   /* an overdue to-do's day, 5.6:1 on white */
+
+  /* Faint pastel tints, each with a soft outline (approved 2026-12-14): one per
+     home card and one per weekday. Ink stays --ink, so contrast is unchanged. */
+  --tint-sky:        #f1f6ff;  --tint-sky-line:   #c5d8f6;
+  --tint-mint:       #eefaf3;  --tint-mint-line:  #b9e2c9;
+  --tint-lav:        #f5f2ff;  --tint-lav-line:   #d4c9f2;
+  --tint-peach:      #fff4ec;  --tint-peach-line: #f2d0b8;
+  --tint-rose:       #fff1f5;  --tint-rose-line:  #f0c5d4;
+  --tint-lemon:      #fffae6;  --tint-lemon-line: #ecdc95;
+  --tint-aqua:       #edfafa;  --tint-aqua-line:  #b5e0e0;
 }
 
 /* ---------------- HALLOWEEN ---------------- */
