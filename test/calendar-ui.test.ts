@@ -553,14 +553,15 @@ describe("The Calendar — the Keeper's desk", () => {
 });
 
 describe('The Calendar leaves the rest of the Burrow alone', () => {
-  test('the five phone bar slots are the approved ones, and the Calendar is not among them', () => {
+  test('the five phone bar slots are the approved ones: Today, Calendar, Chores, Letters, More', () => {
+    // The Peters' build (2026-12-14): the Calendar is pinned in place of the verses.
     expect(MOBILE_PINNED_HREFS).toEqual([
       '/',
-      '/remembrall',
+      '/calendar',
       '/tasks',
       '/owlery',
     ]);
-    expect(MOBILE_PINNED_HREFS).not.toContain('/calendar');
+    expect(MOBILE_PINNED_HREFS).not.toContain('/remembrall');
   });
 
   test('every machine-readable name the client owns is `calendar`', () => {

@@ -43,6 +43,15 @@ export function allMigrations(mods: BurrowModule[] = MODULES) {
   return mods.flatMap((m) => m.migrations);
 }
 
+/**
+ * Places this house has switched off (the Peters' build, 2026-12-14):
+ * BURROW_HIDE_NAV lists module paths, e.g. "/remembrall,/map". They get no
+ * door and no home widget; their data and routes are untouched.
+ */
+export function hiddenHrefs(env: Record<string, string | undefined> = process.env): Set<string> {
+  return new Set((env.BURROW_HIDE_NAV ?? '').split(',').map((h) => h.trim()).filter((h) => h.startsWith('/') && h !== '/'));
+}
+
 export function navigation(
   mods: BurrowModule[] = MODULES,
   viewer?: { admin?: boolean; family?: boolean; scopes?: string[] },
@@ -56,14 +65,14 @@ export function navigation(
     : mods;
   return [
     { label: 'Home', glyph: '🏠', href: '/', order: 10 },
-    ...visibleModules.filter(m => m.nav.href !== '' && (!m.parentsOnly || viewer?.admin === true)).map((m) => m.nav),
+    ...visibleModules.filter(m => m.nav.href !== '' && !hiddenHrefs().has(m.nav.href) && (!m.parentsOnly || viewer?.admin === true)).map((m) => m.nav),
     ...(viewer?.family === false
       ? []
       : [{ label: 'Family', glyph: '🃏', href: '/family', order: 90 }]),
     ...(viewer?.admin
       ? [
           { label: 'The kitchen wall', glyph: '🖼', href: '/wall-settings', order: 79, adminOnly: true },
-          { label: 'Keeper', glyph: '🗝', href: '/admin', order: 95 },
+          { label: 'Settings', glyph: '🗝', href: '/admin', order: 95 },
         ]
       : []),
   ].sort((a, b) => a.order - b.order);

@@ -365,8 +365,10 @@ describe('module contract', () => {
     for (const m of MODULES) {
       expect(typeof m.id).toBe('string');
       expect(typeof m.title).toBe('string');
-      expect(m.nav.href.length).toBeGreaterThan(0);
       expect(Array.isArray(m.migrations)).toBe(true);
+      // The Peters' build: the Family Hub is a wall-only module, with no door and no portal routes.
+      if (m.id === 'hub') continue;
+      expect(m.nav.href.length).toBeGreaterThan(0);
       expect(m.routes.length).toBeGreaterThan(0);
       expect(typeof m.widget).toBe('function');
       expect(typeof m.exportContent).toBe('function');
@@ -395,7 +397,7 @@ describe('module contract', () => {
     // Admin is viewer chrome, not a registered family module.
     expect(navigation(MODULES, { admin: false }).some((n) => n.href === '/admin')).toBe(false);
     expect(navigation(MODULES, { admin: true })).toContainEqual({
-      label: 'Keeper',
+      label: 'Settings',
       glyph: '🗝',
       href: '/admin',
       order: 95,
@@ -1913,7 +1915,10 @@ describe('containment', () => {
 
   test('ISC-66 amended by the school module (2026-08-19): external homeschool systems stay banned', () => {
     const banned = /notion|supabase|learnworlds|curriculum|gradebook/i;
-    const hits = sources().filter((f) => banned.test(f.body)).map((f) => f.p);
+    // The Peters' build (2026-12-13): the Family Hub module, and the wall card and
+    // client types that read it, talk to the family's own Notion by design.
+    const peters = (p: string) => p.includes('/modules/hub/') || p.endsWith('client/src/wall/home/ApproveCard.tsx') || p.endsWith('client/src/api.ts');
+    const hits = sources().filter((f) => !peters(f.p) && banned.test(f.body)).map((f) => f.p);
     expect(hits).toEqual([]);
   });
 

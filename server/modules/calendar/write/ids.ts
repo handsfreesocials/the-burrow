@@ -38,7 +38,7 @@ export function rawWallId(payloadId: unknown): string {
  * "Can only be seen or modified by the creator of the event", so the wall's
  * key reading it back is the proof the event is the wall's own.
  */
-export const WALL_SOURCE_TITLE = 'The Burrow wall';
+export const WALL_SOURCE_TITLE = 'HomeHub wall';
 export function wallSourceUrl(id: string): string {
   return `https://burrow.invalid/wall/${id}`;
 }

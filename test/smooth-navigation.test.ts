@@ -193,7 +193,7 @@ describe('stamps and scroll memory', () => {
       nav.install({ go });
       go('/owlery'); tab.scrollY = 600;
       go('/tasks');
-      go('/remembrall');
+      go('/calendar');
       go('/');
       go('/grocery');
       await tab.travel(-1);                         // the browser's own Back (the phone's edge swipe)
@@ -209,8 +209,8 @@ describe('stamps and scroll memory', () => {
     expect(moves.map((m) => [m.direction, m.scrollTo, m.motion])).toEqual([
       ['forward', 0, true],    // / → /owlery: later in the bar
       ['back', 0, true],       // /owlery → /tasks: earlier in the bar
-      ['back', 0, true],       // /tasks → /remembrall
-      ['back', 0, true],       // /remembrall → /
+      ['back', 0, true],       // /tasks → /calendar (the Peters' bar: Calendar in place of the verses)
+      ['back', 0, true],       // /calendar → /
       ['forward', 0, true],    // / → /grocery: not a bar door
       ['back', 0, false],      // a Back the app did not start plays no motion (ISC-49)
       ['forward', 0, false],

@@ -21,14 +21,14 @@ const offlineWebSocket = class {
 
 const MEMBER_NAV = [
   { label: 'Home', glyph: '🏠', href: '/', order: 10 },
-  { label: 'The Calendar', glyph: '🗓', href: '/calendar', order: 18 },
+  { label: 'Calendar', glyph: '🗓', href: '/calendar', order: 18 },
   { label: 'Remembrall', glyph: '📖', href: '/remembrall', order: 20 },
-  { label: 'The Owlery', glyph: '✉', href: '/owlery', order: 40 },
+  { label: 'Letters', glyph: '✉', href: '/owlery', order: 40 },
   { label: "Marauder's Map", glyph: '🗺', href: '/map', order: 60 },
   { label: 'Music', glyph: '♫', href: '/music', order: 61 },
-  { label: 'Tasks', glyph: '✅', href: '/tasks', order: 72 },
+  { label: 'Chores', glyph: '✅', href: '/tasks', order: 72 },
   { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
-  { label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 },
+  { label: 'Photos', glyph: '🌀', href: '/pensieve', order: 77 },
   { label: 'Family', glyph: '🃏', href: '/family', order: 90 },
 ];
 
@@ -48,6 +48,7 @@ const MEMBER_WIDGETS = {
     verses: 0,
   },
   owlery: { sealed: 0 },
+  hub: {},
   map: { candles: 0, quiet: true },
   music: { room: null },
   pensieve: { status: 'not_connected', asOf: null, total: 0, dayYears: [], years: [] },

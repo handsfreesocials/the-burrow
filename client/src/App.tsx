@@ -462,7 +462,7 @@ export function App() {
     </HomeDoor>
   );
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
-  const houseName = branding?.houseName ?? 'The Burrow';
+  const houseName = branding?.houseName ?? 'HomeHub';
 
   return (
     <div className="app">
@@ -473,7 +473,7 @@ export function App() {
       <div className="shell">
         <aside className="side desk-only">
           <p className="wordmark">
-            {houseName === 'The Burrow' ? <>The <span className="drop">Burrow</span></> : houseName}
+            Home<span className="drop">Hub</span>
           </p>
           <nav aria-label={houseName} ref={sideDoors}>
             {navGroups.map((group) => (
@@ -526,7 +526,7 @@ export function App() {
         }}
       />
       <EarlierCopyLine />
-      {signOutFailed ? <p className="signout-failed" role="alert">The Burrow couldn't sign you out. You're still signed in.</p> : null}
+      {signOutFailed ? <p className="signout-failed" role="alert">HomeHub couldn't sign you out. You're still signed in.</p> : null}
     </div>
   );
 }
@@ -634,7 +634,7 @@ export function MobileNavigation({
 
   return (
     <>
-      <nav className="navbar family-mobile-nav touch-only" aria-label="The Burrow on this device">
+      <nav className="navbar family-mobile-nav touch-only" aria-label="HomeHub on this device">
         {model.pinned.map((item) => {
           const isActive = navHrefIsActive(item.href, path);
           return (
@@ -698,9 +698,9 @@ export function MobileNavigation({
             >
               <span aria-hidden="true" />
             </button>
-            <h2 id="family-more-title">All around The Burrow</h2>
-            <nav className="family-more-nav" aria-label="Every place in The Burrow">
-              {[...sheet.groups, ...(sheet.keeper ? [{ id: 'keeper', title: 'Keeper', items: [sheet.keeper] }] : [])].map((group) => (
+            <h2 id="family-more-title">All around HomeHub</h2>
+            <nav className="family-more-nav" aria-label="Every place in HomeHub">
+              {[...sheet.groups, ...(sheet.keeper ? [{ id: 'keeper', title: 'Settings', items: [sheet.keeper] }] : [])].map((group) => (
                 <div className="family-more-group" key={group.id}>
                   {group.title ? <p className="family-more-group-title">{group.title}</p> : null}
                   <div className="family-more-list">

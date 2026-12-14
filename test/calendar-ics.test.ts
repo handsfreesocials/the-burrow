@@ -75,6 +75,10 @@ describe('a family feed set to an iCal address syncs into the mirror', () => {
 
     const dir = mkdtempSync(join(tmpdir(), 'burrow-ics-'));
     const saved = { ...process.env };
+    const restore = () => {
+      for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+      for (const [k, v] of Object.entries(saved)) process.env[k] = v;
+    };
     for (const k of Object.keys(process.env)) if (k.startsWith('BURROW_CAL_')) delete process.env[k];
     process.env.BURROW_CAL_FAMILY_ICS_URL = 'webcal://calendar.google.com/calendar/ical/x/private-abc/basic.ics';
     process.env.BURROW_TZ = 'Europe/London';
@@ -95,7 +99,7 @@ describe('a family feed set to an iCal address syncs into the mirror', () => {
       db.close();
     } finally {
       resetCalendarFetch();
-      process.env = saved;
+      restore();
       rmSync(dir, { recursive: true, force: true });
     }
   });
@@ -105,6 +109,10 @@ describe('the wall may write as the shared family account, only when told to', (
   test('without the switch, the calendar named by the wall account is refused; with it, allowed', async () => {
     const { wallDestination, ownCalendarMode, WallRefusal } = await import('../server/modules/calendar/write/writer.ts');
     const saved = { ...process.env };
+    const restore = () => {
+      for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+      for (const [k, v] of Object.entries(saved)) process.env[k] = v;
+    };
     try {
       for (const k of Object.keys(process.env)) if (k.startsWith('BURROW_CAL_')) delete process.env[k];
       Object.assign(process.env, {
@@ -119,7 +127,7 @@ describe('the wall may write as the shared family account, only when told to', (
       expect(ownCalendarMode()).toBe(true);
       expect(() => wallDestination(fakeDb)).not.toThrow(/own calendar/);
     } finally {
-      process.env = saved;
+      restore();
     }
   });
 });

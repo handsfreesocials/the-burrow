@@ -39,7 +39,7 @@ const cssSource = readFileSync(new URL('../client/src/app.css', import.meta.url)
 describe('keeper desk client policy', () => {
   test('only named registry permissions can become checkboxes', () => {
     const options: ScopeOption[] = [
-      { scope: 'core:read', label: 'The Burrow (core) — read' },
+      { scope: 'core:read', label: 'HomeHub (core) — read' },
       { scope: 'memory:write', label: 'The Remembrall — write' },
       { scope: '*', label: 'Everything' },
       { scope: 'admin', label: 'Administrator' },
@@ -54,8 +54,8 @@ describe('keeper desk client policy', () => {
 
   test('registry scopes become one grant checkbox per module', () => {
     const options: ScopeOption[] = [
-      { scope: 'core:read', label: 'The Burrow (core) — read' },
-      { scope: 'core:write', label: 'The Burrow (core) — write' },
+      { scope: 'core:read', label: 'HomeHub (core) — read' },
+      { scope: 'core:write', label: 'HomeHub (core) — write' },
       { scope: 'scriptorium:read', label: 'The Remembrall — read' },
       { scope: 'scriptorium:write', label: 'The Remembrall — write' },
       { scope: 'map:read', label: "Marauder's Map — read" },
@@ -119,7 +119,7 @@ describe('keeper desk client policy', () => {
       /api\.adminCreatePerson\(\{[\s\S]*personDraft\(adding\)[\s\S]*setSecretFlow\(\{[\s\S]*step: 'revealed'/,
     );
     expect(adminSource).toContain("step: 'revealed'");
-    expect(adminSource).toContain("Once this panel closes, The Burrow cannot show it again.");
+    expect(adminSource).toContain("Once this panel closes, HomeHub cannot show it again.");
   });
 
   test('guest types, mutations, Home tolerance, and the admin render gate are wired', () => {

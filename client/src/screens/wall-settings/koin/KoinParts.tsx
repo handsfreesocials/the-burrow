@@ -66,7 +66,7 @@ export function useKoinFamily() {
       if (live.current && mine === reads.current) { loaded.current = true; setFamily(value); setProblem(''); }
     } catch (error) {
       if (!live.current || mine !== reads.current) return;
-      const words = error instanceof Error && error.message ? error.message : 'The Burrow did not answer.';
+      const words = error instanceof Error && error.message ? error.message : 'HomeHub did not answer.';
       if (loaded.current) setFamily(null);
       setProblem(loaded.current ? `${words} This page could not read the newest Koin, so it stopped. Go back and open it again.` : words);
     }

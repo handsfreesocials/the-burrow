@@ -79,7 +79,7 @@ describe('switched on on the wall (ISC-16..ISC-20)', () => {
   test('the header draws the Timer control, and the control draws its closed button', () => {
     const now = new Date('2026-11-22T20:30:00Z');
     const header = renderToStaticMarkup(createElement(WallHeader, { now, lost: null, places: wallPlacesOn() }));
-    expect(header).toContain('THE BURROW');
+    expect(header).toContain('HomeHub');
     expect(header).toContain('data-place="timer"');
     expect(header).toContain('data-timer-start="button"');
     expect(renderToStaticMarkup(createElement(control.TimerControl, {}))).toContain('data-timer-start="button"');
@@ -458,7 +458,7 @@ describe('start: at most three taps (ISC-95)', () => {
   test('the header button: the wide TIMER, or the round plus beside running timers', () => {
     const wide = renderToStaticMarkup(createElement(TimerButtonView, { beside: false, onOpen: () => {} }));
     expect(wide).toContain('data-timer-start="button"');
-    expect(wide).toContain('<b>TIMER</b>');
+    expect(wide).toContain('<b>Timer</b>');
     expect(wide).toContain('src="/wall/kit/mark/timer.ground.svg"');
     expect(wide).toContain('width="52"');
     const round = renderToStaticMarkup(createElement(TimerButtonView, { beside: true, onOpen: () => {} }));

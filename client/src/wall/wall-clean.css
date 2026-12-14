@@ -153,6 +153,8 @@ html.wall-doc body { background-color: var(--bg); }
   background: var(--surface); color: var(--ink); font: 700 24px var(--wall-serif); cursor: pointer; touch-action: manipulation;
 }
 .wall-approve-add:disabled, .wall-approve-x:disabled { opacity: .5; }
+.wall-approve-x { display: grid; place-items: center; }
+.wall-approve-x svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; pointer-events: none; }
 .wall-approve-more {
   flex: none; align-self: flex-start; margin: 0; padding: 0; border: 0; background: transparent;
   font: 700 20px var(--wall-serif); color: var(--accent-ink); cursor: pointer;

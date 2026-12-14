@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { readRequestBody, type JsonBodyOptions } from './lib/request-body.ts';
 import type { DB } from './db.ts';
 import { openDb, defaultDbPath } from './db.ts';
-import { allMigrations, MODULES, navigation } from './modules/index.ts';
+import { allMigrations, hiddenHrefs, MODULES, navigation } from './modules/index.ts';
 import { audit, recentAudit } from './audit.ts';
 import { activityForUser, handleAdmin } from './admin.ts';
 import { ANSWERED_AS_HEADER } from '../shared/answered-as.ts';
@@ -473,7 +473,9 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const today = new Date();
     const seenAs = actor.kind === 'user' && actor.via !== undefined;
     const widgets: Record<string, unknown> = {};
+    const hidden = hiddenHrefs();
     for (const m of MODULES) {
+      if (hidden.has(m.nav.href)) continue;
       if (m.parentsOnly && !isAdmin(actor) && !keeperByProxy(db, actor, m.id)) continue;
       if (hasScope(actor, `${m.id}:read`)) {
         widgets[m.id] = await m.widget(seenAs ? { db, userId, today, seenAs } : { db, userId, today });

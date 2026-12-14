@@ -1530,6 +1530,8 @@ describe('review read 2, disproved: her answer is fitted in the face it is drawn
     }
     expect(source('client/index.html')).not.toContain('@font-face');
     expect(source('design/tokens.css')).not.toContain('@font-face');
-    expect(source('design/tokens.css')).toContain("--wall-serif: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;");
+    // The Peters' build (Look A, 2026-12-13): the wall draws in Plus Jakarta Sans, bundled with the
+    // client (@fontsource, from node_modules), with installed system faces behind it.
+    expect(source('design/tokens.css')).toContain("--wall-serif: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;");
   });
 });

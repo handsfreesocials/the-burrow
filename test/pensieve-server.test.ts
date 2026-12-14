@@ -143,7 +143,7 @@ describe('F0 · registry and family-only (C1, C2, C3)', () => {
     const h = await synced();
     for (const who of ['Alex', 'Nora']) {
       const session = await h.json('/api/session', who);
-      expect(session.body.nav).toContainEqual({ label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 });
+      expect(session.body.nav).toContainEqual({ label: 'Photos', glyph: '🌀', href: '/pensieve', order: 77 });
       const home = await h.json('/api/home', who);
       expect(home.body.widgets.pensieve.status).toBe('ok');
     }

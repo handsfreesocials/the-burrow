@@ -167,7 +167,7 @@
   /* ink ON THE GROUND (the ground is light, so this ink is dark) */
   --on-bg:      #1b2330;
   --on-bg-2:    #5b6575;
-  --on-bg-3:    #6b7585;
+  --on-bg-3:    #626c7c;
   --on-accent:  #2558b8;   /* accent legible on the ground */
   --on-ok:      #167a53;   /* success legible on the ground */
 

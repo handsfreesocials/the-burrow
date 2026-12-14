@@ -1,0 +1,9 @@
+/*
+ * The Peters' build (2026-12-14): the parent portal in the same clean look as
+ * the wall (Look A): a plain ground, no dotted weave, and words in sentence
+ * case at normal spacing instead of spaced-out capitals. The wall keeps its own
+ * file (wall/wall-clean.css); this one only touches the portal.
+ */
+.app:not(.panel) .weave { display: none; }
+.app:not(.panel) { background: var(--bg); }
+.app:not(.panel) :where(*) { text-transform: none !important; letter-spacing: normal !important; }

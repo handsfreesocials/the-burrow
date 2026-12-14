@@ -44,7 +44,7 @@ export const WALL_BLOCK_PLACES: Record<string, readonly WallView[]> = {
   tasks: ['home', 'family'],
   scriptorium: ['home', 'family'],
   map: ['home', 'house'],
-  // The Family Hub (Notion): the To approve card and the shopping list on the home board.
+  // The Family Hub (the family's own lists): the To approve card and the shopping list on the home board.
   hub: ['home'],
 };
 

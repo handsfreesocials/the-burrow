@@ -109,7 +109,7 @@ function InboxRow({ item, busy, onAct }: { item: HubInboxItem; busy: boolean; on
         <b>{item.item}</b>
       </div>
       <button type="button" className="wall-approve-add" disabled={busy} onClick={() => onAct('add')}>Add</button>
-      <button type="button" className="wall-approve-x" aria-label={`Dismiss ${item.item}`} disabled={busy} onClick={() => onAct('dismiss')}>✕</button>
+      <button type="button" className="wall-approve-x" aria-label={`Dismiss ${item.item}`} disabled={busy} onClick={() => onAct('dismiss')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     </div>
   );
 }

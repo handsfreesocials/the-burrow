@@ -61,10 +61,10 @@ function WallHeaderRow({ now, lost, weather, places = [], houseName }: WallHeade
   return (
     <header className="wall-header" data-wall-card="header">
       <div className="wall-word">
-        {houseName ?? 'The Burrow'}
+        {houseName ?? 'HomeHub'}
         {lost
           ? <small className="wall-lost" role="alert"><span className="wall-lost-mark" aria-hidden="true">!</span>{lost}</small>
-          : <small>{dateUnder ? clock.date : 'Family hub'}</small>}
+          : <small>{dateUnder ? clock.date : houseName ? 'HomeHub' : 'Family hub'}</small>}
       </div>
       {timers ? <TimerPills /> : null}
       {places.includes('timer') ? <div className="wall-place" data-place="timer"><TimerControl /></div> : null}

@@ -169,7 +169,7 @@ describe('the agent-reach audit', () => {
     expect(routes.length).toBeGreaterThanOrEqual(MIN_ROUTES);
     const groups = new Set(routes.map((route) => route.group));
     // Every registered module contributes at least one route…
-    const silent = MODULES.filter((module) => !groups.has(module.id));
+    const silent = MODULES.filter((module) => module.routes.length > 0 && !groups.has(module.id)); // the Peters' Family Hub is wall-only
     expect(silent.map(({ id }) => id)).toEqual([]);
     // …and the two hand-written groups are there too.
     expect(groups.has('core')).toBe(true);

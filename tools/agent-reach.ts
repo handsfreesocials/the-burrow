@@ -343,7 +343,8 @@ export async function sweep(): Promise<ReachResult> {
     for (const route of routes) {
       contributions.set(route.group, (contributions.get(route.group) ?? 0) + 1);
     }
-    const silent = MODULES.filter((module) => !contributions.get(module.id));
+    // A wall-only module (the Peters' Family Hub) has no portal routes by design.
+    const silent = MODULES.filter((module) => module.routes.length > 0 && !contributions.get(module.id));
     if (routes.length < MIN_ROUTES) {
       throw new Error(
         `agent-reach found only ${routes.length} routes; expected at least ${MIN_ROUTES}.`,

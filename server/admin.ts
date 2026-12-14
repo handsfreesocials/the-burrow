@@ -234,7 +234,7 @@ function auditWords(action: string, target: string | null): string {
   if (action.startsWith('owlery.')) return 'tended The Owlery';
   if (action.startsWith('ai.') || action.includes('illuminator')) return 'made an illustration';
   if (action.startsWith('admin.')) return "changed something at the Keeper's Desk";
-  return 'changed something in The Burrow';
+  return 'changed something in HomeHub';
 }
 
 /** A merged feed with no raw audit metadata. */
@@ -406,8 +406,8 @@ function filteredAudit(db: DB, url: URL): AuditRow[] {
 
 function scopeOptions() {
   const labels = new Map<string, string>([
-    ['core:read', 'The Burrow (core) — read'],
-    ['core:write', 'The Burrow (core) — write'],
+    ['core:read', 'HomeHub (core) — read'],
+    ['core:write', 'HomeHub (core) — write'],
   ]);
   for (const module of MODULES) {
     labels.set(`${module.id}:read`, `${module.title} — read`);

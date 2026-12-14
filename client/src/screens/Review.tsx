@@ -221,7 +221,7 @@ export function ReviewMasthead({
 /**
  * The Remembrall's work surface.
  *
- * Deliberately the one screen in The Burrow with no ornament on it: no corner
+ * Deliberately the one screen in HomeHub with no ornament on it: no corner
  * flourishes, no gold rules inside the card, nothing competing with the verse.
  *
  * Everything added in phase 2 sits OUTSIDE the card for that reason — undo, the

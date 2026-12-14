@@ -1198,7 +1198,7 @@ function publicPanel(ctx: ViewCtx) {
 export const owlery: BurrowModule = {
   id: 'owlery',
   title: 'The Owlery',
-  nav: { label: 'The Owlery', glyph: '✉', href: '/owlery', order: 40 },
+  nav: { label: 'Letters', glyph: '✉', href: '/owlery', order: 40 },
 
   migrations: [
     { name: 'owlery/001_schema.sql', sql: readFileSync(join(import.meta.dir, 'schema.sql'), 'utf8') },

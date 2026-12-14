@@ -155,7 +155,7 @@ export function NightHoursSection({ go }: WallSettingsSectionProps) {
     const asked = order.ask();
     call<NightPage>(NIGHT_PATH)
       .then((answer) => { if (live && order.show(asked)) setPage(answer); })
-      .catch((error: unknown) => { if (live && order.current(asked)) setProblem(error instanceof Error && error.message ? error.message : 'The Burrow did not answer. Try again.'); });
+      .catch((error: unknown) => { if (live && order.current(asked)) setProblem(error instanceof Error && error.message ? error.message : 'HomeHub did not answer. Try again.'); });
     return () => { live = false; };
   }, [order]);
 
@@ -169,7 +169,7 @@ export function NightHoursSection({ go }: WallSettingsSectionProps) {
       const answer = await call<NightPage>(NIGHT_PATH, { method: 'PUT', body: JSON.stringify(sent) });
       if (order.show(asked)) setPage(answer);
     } catch (error) {
-      setProblem(error instanceof Error && error.message ? error.message : 'The Burrow did not answer. Try again.');
+      setProblem(error instanceof Error && error.message ? error.message : 'HomeHub did not answer. Try again.');
     } finally {
       setBusy(false);
     }

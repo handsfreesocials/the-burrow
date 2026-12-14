@@ -867,8 +867,8 @@ describe("the Keeper's Desk — sessions, audit, and agent keys", () => {
     // by itself open a lane through a grown-up gate. It is added here from that
     // exported const rather than restated, so the two can never drift apart.
     const derived = [
-      { scope: 'core:read', label: 'The Burrow (core) — read' },
-      { scope: 'core:write', label: 'The Burrow (core) — write' },
+      { scope: 'core:read', label: 'HomeHub (core) — read' },
+      { scope: 'core:write', label: 'HomeHub (core) — write' },
       ...MODULES.flatMap((module) => [
         { scope: `${module.id}:read`, label: `${module.title} — read` },
         { scope: `${module.id}:write`, label: `${module.title} — write` },

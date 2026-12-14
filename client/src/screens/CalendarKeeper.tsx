@@ -173,7 +173,7 @@ export function CalendarKeeperView({
           ))}
         </ul>
         <p className="cal-keeper-foot">
-          The Burrow only ever reads these calendars. Nothing here writes back to Google.
+          HomeHub only ever reads these calendars. Nothing here writes back to Google.
         </p>
       </div>
     </main>

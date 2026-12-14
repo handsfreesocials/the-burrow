@@ -20,7 +20,8 @@ const current = (html: string) => [...html.matchAll(/<(?:a|button) ([^>]*)>(?:(?
   .filter((m) => /aria-current="page"|data-active="true"/.test(m[1]!)).map((m) => m[2]);
 
 test('the bar marks More for a parents-only path and Today for "/", so the seam must land on "/"', () => {
-  expect(current(bar('/calendar/keeper'))).toEqual(['More']);
+  // The Peters' build pins the Calendar, so its keeper page lights the Calendar door; a parents-only page outside the bar still marks More.
+  expect(current(bar('/calendar/keeper'))).toEqual(['Calendar']);
   expect(current(bar('/'))).toEqual(['Today']);
 });
 

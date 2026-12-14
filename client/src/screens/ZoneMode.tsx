@@ -291,7 +291,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
           <span className="zm-broom" aria-hidden="true"><Icon name="broom" /></span>
           <div>
             <h2 className="zm-title" id="zm-title">Zone mode</h2>
-            <p className="zm-sub">{minutes ?? 30} minutes. Pat calls it on every speaker, the lights turn zone blue, every screen counts down.</p>
+            <p className="zm-sub">{minutes ?? 30} minutes. Everyone tidies their zones while every screen in the house counts down.</p>
           </div>
         </div>
         {locked ? <ZoneLockBlock lock={locked} canUnlock={view.can_control} busy={busy} onUnlock={() => void run('unlock')}
