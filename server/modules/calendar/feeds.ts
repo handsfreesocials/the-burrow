@@ -21,8 +21,14 @@ import { FEED_IDS, type CalendarFeed, type CalendarFeedId, type CalendarFeedStat
 /** A feed whose newest successful sync is older than this is `stale`. */
 export const STALE_AFTER_MS = 2 * 60 * 60 * 1000;
 
-/** Google's own guidance is not to poll harder than this, and neither do we. */
+/** Google's own guidance is not to poll harder than this, and it stays the default. */
 export const MIN_POLL_MS = 300_000;
+/**
+ * The Peters' build (2026-12-14): BURROW_CAL_POLL_MS may ask for as often as
+ * every two minutes, so a change made on a phone reaches the wall sooner. Still
+ * a few thousand small reads a day, far inside Google's free allowance.
+ */
+export const FLOOR_POLL_MS = 120_000;
 
 export { FEED_IDS };
 
@@ -111,7 +117,7 @@ export function missingClientMessage(id: CalendarFeedId): string {
 export function pollMs(): number {
   const raw = Number(envValue('BURROW_CAL_POLL_MS'));
   if (!Number.isFinite(raw) || raw <= 0) return MIN_POLL_MS;
-  return Math.max(MIN_POLL_MS, Math.floor(raw));
+  return Math.max(FLOOR_POLL_MS, Math.floor(raw));
 }
 
 export function feedConfig(id: CalendarFeedId): FeedConfig {

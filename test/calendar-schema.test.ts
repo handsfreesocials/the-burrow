@@ -18,6 +18,7 @@ import { MODULES, allMigrations, navigation } from '../server/modules/index.ts';
 import { calendar } from '../server/modules/calendar/index.ts';
 import { calendarPanelApi } from '../server/modules/calendar/wall.ts';
 import {
+  FLOOR_POLL_MS,
   MIN_POLL_MS,
   anyConfigured,
   ensureFeeds,
@@ -478,13 +479,19 @@ describe('a feed is configured only when BOTH halves are present', () => {
     expect(missingClientMessage('work')).not.toContain('BURROW_CAL_FAMILY_CLIENT');
   });
 
-  test('the poll interval never drops below five minutes, whatever the env says', () => {
+  test('the poll interval is five minutes unless set, and never below two minutes, whatever the env says', () => {
     expect(pollMs()).toBe(MIN_POLL_MS);
     expect(MIN_POLL_MS).toBe(300_000);
-    for (const value of ['1', '1000', '299999', '0', '-5', 'often', '']) {
+    for (const value of ['0', '-5', 'often', '']) {
       process.env.BURROW_CAL_POLL_MS = value;
       expect({ value, ms: pollMs() }).toEqual({ value, ms: MIN_POLL_MS });
     }
+    for (const value of ['1', '1000', '119999']) {
+      process.env.BURROW_CAL_POLL_MS = value;
+      expect({ value, ms: pollMs() }).toEqual({ value, ms: FLOOR_POLL_MS });
+    }
+    process.env.BURROW_CAL_POLL_MS = '120000';
+    expect(pollMs()).toBe(120_000);
     process.env.BURROW_CAL_POLL_MS = '900000';
     expect(pollMs()).toBe(900_000);
   });
