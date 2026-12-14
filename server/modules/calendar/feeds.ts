@@ -43,7 +43,17 @@ export type FeedConfig = {
   username: string | null;
   /** Work only: the label the family uses for that person, e.g. 'Dad'. */
   labelOverride: string | null;
+  /**
+   * Family only: the calendar's secret iCal address (BURROW_CAL_FAMILY_ICS_URL).
+   * Read when the Google pair cannot be (`ics.ts`): enough to show the calendar, not to add to it.
+   */
+  icsUrl: string | null;
 };
+
+/** Whether a feed reads its iCal address rather than the Google API: the address is set and the OAuth route is not complete. */
+export function readsIcs(config: FeedConfig): boolean {
+  return !!config.icsUrl && !(config.refreshToken && config.calendarId && config.client);
+}
 
 const DEFAULT_WORK_USERNAME = 'alex';
 
@@ -108,14 +118,17 @@ export function feedConfig(id: CalendarFeedId): FeedConfig {
   if (id === 'family') {
     const refreshToken = envValue('BURROW_CAL_FAMILY_REFRESH_TOKEN');
     const calendarId = envValue('BURROW_CAL_FAMILY_CALENDAR_ID');
+    const rawIcs = envValue('BURROW_CAL_FAMILY_ICS_URL');
+    const icsUrl = rawIcs && /^(https?|webcal):\/\//i.test(rawIcs) ? rawIcs.replace(/^webcal:/i, 'https:') : null;
     return {
       id,
       refreshToken,
       calendarId,
-      configured: !!refreshToken && !!calendarId,
+      configured: (!!refreshToken && !!calendarId) || !!icsUrl,
       client: oauthClientFor(id),
       username: null,
       labelOverride: null,
+      icsUrl,
     };
   }
   const refreshToken = envValue('BURROW_CAL_WORK_REFRESH_TOKEN');
@@ -131,6 +144,7 @@ export function feedConfig(id: CalendarFeedId): FeedConfig {
     client: oauthClientFor(id),
     username: envValue('BURROW_CAL_WORK_PERSON') ?? DEFAULT_WORK_USERNAME,
     labelOverride: envValue('BURROW_CAL_WORK_LABEL'),
+    icsUrl: null,
   };
 }
 
@@ -208,7 +222,7 @@ export function anyConfigured(): boolean {
  * perfectly good refresh token and have nowhere to take it.
  */
 export function liveFeeds(): FeedConfig[] {
-  return feedConfigs().filter(({ configured, client }) => configured && !!client);
+  return feedConfigs().filter((config) => config.configured && (!!config.client || readsIcs(config)));
 }
 
 type FeedRow = {
@@ -423,7 +437,7 @@ export function seedFeeds(db: DB, at: number): void {
       // work feed bound to nobody keeps reporting that first — the binding is
       // the more specific error, and a client that is merely absent is named by
       // its own settings anyway.
-      const missingClient = config.configured && !config.client;
+      const missingClient = config.configured && !config.client && !readsIcs(config);
       // Seeding runs at process start, which is the human act of restarting the
       // service — so it is also the moment a `disconnected` feed gets one more
       // chance. A pause is a deliberate choice and survives; a connection and

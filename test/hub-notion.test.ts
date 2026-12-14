@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { hubConfig, inboxFrom, pageId, shoppingFrom } from '../server/modules/hub/notion.ts';
+import { dayAndTime, hubConfig, inboxFrom, pageId, shoppingFrom, todosFrom } from '../server/modules/hub/notion.ts';
 
 const t = (s: string) => ({ type: 'title', title: [{ plain_text: s }] });
 const sel = (s: string) => ({ type: 'select', select: { name: s } });
@@ -9,7 +9,7 @@ describe('the Family Hub reads Notion', () => {
     expect(hubConfig({})).toBeNull();
     expect(hubConfig({ BURROW_NOTION_TOKEN: 'x', BURROW_NOTION_INBOX_DB: 'nope', BURROW_NOTION_SHOPPING_DB: '435331cc3b8e81aea144f7e1737f8ccf' })).toBeNull();
     expect(hubConfig({ BURROW_NOTION_TOKEN: 'x', BURROW_NOTION_INBOX_DB: '435331cc-3b8e-81fa-867e-e7346d8f7f3b', BURROW_NOTION_SHOPPING_DB: '435331cc3b8e81aea144f7e1737f8ccf' }))
-      .toEqual({ token: 'x', inboxDb: '435331cc3b8e81fa867ee7346d8f7f3b', shoppingDb: '435331cc3b8e81aea144f7e1737f8ccf' });
+      .toEqual({ token: 'x', inboxDb: '435331cc3b8e81fa867ee7346d8f7f3b', shoppingDb: '435331cc3b8e81aea144f7e1737f8ccf', todosDb: null });
   });
   test('waiting items keep their words, type, sender and date; untitled pages are dropped', () => {
     const items = inboxFrom([
@@ -30,7 +30,7 @@ describe('the Family Hub reads Notion', () => {
 });
 
 describe('a failed Notion read says why', () => {
-  const cfg = { token: 't', inboxDb: 'a'.repeat(32), shoppingDb: 'b'.repeat(32) };
+  const cfg = { token: 't', inboxDb: 'a'.repeat(32), shoppingDb: 'b'.repeat(32), todosDb: null };
   const answering = (status: number) => (async () => new Response('{}', { status })) as unknown as typeof fetch;
 
   test('a refused key, an unshared page and a dead line each get their own reason', async () => {
@@ -53,5 +53,33 @@ describe('a failed Notion read says why', () => {
     await refreshHub(cfg, () => 0, ok);
     expect(held.ok).toBe(true);
     expect(held.problem).toBeNull();
+  });
+});
+
+describe('day to-dos', () => {
+  test('a dated to-do lands on its day; a timed one keeps its London clock, even across midnight UTC', () => {
+    expect(dayAndTime('2026-12-17', 'Europe/London')).toEqual({ day: '2026-12-17', time: null });
+    expect(dayAndTime('2026-12-14T08:00:00.000+00:00', 'Europe/London')).toEqual({ day: '2026-12-14', time: '08:00' });
+    expect(dayAndTime('2026-07-01T23:30:00.000+00:00', 'Europe/London')).toEqual({ day: '2026-07-02', time: '00:30' });
+  });
+  test('to-dos come back by day, timed first, ticked ones kept with their tick; undated ones dropped', () => {
+    const page = (id: string, item: string, start: string | null, done = false) => ({
+      id, properties: { Item: t(item), Done: { type: 'checkbox', checkbox: done }, Date: { type: 'date', date: start ? { start } : null } },
+    });
+    const todos = todosFrom([
+      page('c'.repeat(32), 'ASDA Xmas bed', '2026-12-17'),
+      page('d'.repeat(32), 'Garden + BBQ area', '2026-12-14T09:00:00.000+00:00'),
+      page('e'.repeat(32), 'Reindeer', '2026-12-14T08:00:00.000+00:00', true),
+      page('f'.repeat(32), 'Some day', null),
+    ], 'Europe/London');
+    expect(todos.map((x) => [x.day, x.time, x.item, x.done])).toEqual([
+      ['2026-12-14', '08:00', 'Reindeer', true],
+      ['2026-12-14', '09:00', 'Garden + BBQ area', false],
+      ['2026-12-17', null, 'ASDA Xmas bed', false],
+    ]);
+  });
+  test('the to-do list is optional: set, it is read', () => {
+    expect(hubConfig({ BURROW_NOTION_TOKEN: 'x', BURROW_NOTION_INBOX_DB: 'a'.repeat(32), BURROW_NOTION_SHOPPING_DB: 'b'.repeat(32), BURROW_NOTION_TODOS_DB: '436331cc3b8e81f89445c5f338bfcf46' })?.todosDb)
+      .toBe('436331cc3b8e81f89445c5f338bfcf46');
   });
 });

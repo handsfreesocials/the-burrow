@@ -8,9 +8,11 @@ import {
   held,
   hubConfig,
   hubDue,
+  markTodo,
   pageId,
   refreshHub,
   setInboxStatus,
+  setTodoDone,
   tickShopping,
   type HubView,
 } from './notion.ts';
@@ -37,10 +39,10 @@ export function hubPanel(at: number = Date.now()): (HubView & { configured: true
   if (!cfg) return { configured: false };
   if (hubDue(at)) void refreshHub(cfg, () => at);
   const view = held.view;
-  return { configured: true, live: view !== null, problem: held.ok ? null : held.problem, inbox: view?.inbox ?? [], shopping: view?.shopping ?? [] };
+  return { configured: true, live: view !== null, problem: held.ok ? null : held.problem, inbox: view?.inbox ?? [], shopping: view?.shopping ?? [], todos: view?.todos ?? [] };
 }
 
-const ROUTE = /^\/(inbox|shopping)\/([0-9a-fA-F-]{32,36})\/(add|dismiss|tick)$/;
+const ROUTE = /^\/(inbox|shopping|todo)\/([0-9a-fA-F-]{32,36})\/(add|dismiss|tick|untick)$/;
 
 async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (ctx.method !== 'POST') return null;
@@ -57,6 +59,13 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
       await tickShopping(cfg, id);
       audit(ctx.db, PANEL_ACTOR, 'hub.panel.shopping.tick', id, {});
       forget('shopping', id);
+      return json({ ok: true });
+    }
+    if (kind === 'todo' && (action === 'tick' || action === 'untick')) {
+      const done = action === 'tick';
+      await setTodoDone(cfg, id, done);
+      audit(ctx.db, PANEL_ACTOR, `hub.panel.todo.${action}`, id, {});
+      markTodo(id, done);
       return json({ ok: true });
     }
     if (kind === 'inbox' && (action === 'add' || action === 'dismiss')) {

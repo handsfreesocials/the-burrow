@@ -19,6 +19,7 @@ import {
   feedRow,
   liveFeeds,
   missingClientMessage,
+  readsIcs,
   pollMs,
   seedFeeds,
 } from './feeds.ts';
@@ -34,6 +35,7 @@ import { dayOf, shiftDay, startOfDay, tz } from './time.ts';
 import { FEED_IDS, type CalendarFeedId } from './types.ts';
 import { keepWindow, missingTracked, type Fetched, type KeepInput } from './write/keep.ts';
 import { settleDue } from './write/settle.ts';
+import { eventsFromIcs, fetchIcs, IcsError } from './ics.ts';
 
 export const WINDOW_BACK_DAYS = 30;
 export const WINDOW_FORWARD_DAYS = 60;
@@ -280,6 +282,10 @@ export function syncFeed(db: DB, feed: CalendarFeedId, at: number): Promise<Sync
 
 async function runSync(db: DB, feed: CalendarFeedId, at: number): Promise<SyncOutcome> {
   const config = feedConfig(feed);
+  if (config.configured && readsIcs(config) && config.icsUrl) {
+    if (feedRow(db, feed)?.state === 'paused') return { feed, result: 'paused' };
+    return runIcsSync(db, feed, config.icsUrl, at);
+  }
   if (!config.configured || !config.refreshToken || !config.calendarId) {
     return { feed, result: 'dormant' };
   }
@@ -328,6 +334,23 @@ async function runSync(db: DB, feed: CalendarFeedId, at: number): Promise<SyncOu
       markDisconnected(db, feed, message, at);
       return { feed, result: 'disconnected', error: message };
     }
+    markRetry(db, feed, message, at);
+    return { feed, result: 'retrying', error: message };
+  }
+}
+
+/** The family feed read from its secret iCal address (`ics.ts`): the same window, the same rows. */
+async function runIcsSync(db: DB, feed: CalendarFeedId, url: string, at: number): Promise<SyncOutcome> {
+  try {
+    const window = syncWindow(at);
+    const text = await fetchIcs(url);
+    const rows = eventsFromIcs(text, window)
+      .map((event) => toRow(feed, event))
+      .filter((item): item is EventRow => item !== null);
+    if (!replaceWindow(db, feed, rows, at)) return { feed, result: 'paused' };
+    return { feed, result: 'synced', events: rows.length };
+  } catch (error) {
+    const message = error instanceof IcsError ? error.message : 'reading the calendar link failed unexpectedly';
     markRetry(db, feed, message, at);
     return { feed, result: 'retrying', error: message };
   }
@@ -428,7 +451,7 @@ export function dormantReason(): string | null {
     ? 'no configured feed has an OAuth client — set BURROW_CAL_CLIENT_ID and ' +
       'BURROW_CAL_CLIENT_SECRET, or a per-feed pair like BURROW_CAL_WORK_CLIENT_ID ' +
       'and BURROW_CAL_WORK_CLIENT_SECRET'
-    : 'neither feed has both a refresh token and a calendar id';
+    : 'neither feed has both a refresh token and a calendar id, and the family feed has no BURROW_CAL_FAMILY_ICS_URL';
 }
 
 export function startCalendar(db: DB): void {

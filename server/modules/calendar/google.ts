@@ -185,6 +185,28 @@ async function request(url: string, init: RequestInit): Promise<GoogleReply> {
   }
 }
 
+/**
+ * The family calendar's secret iCal address, read once (`ics.ts`): a GET with
+ * no credentials, the body read inside the same budget as the headers.
+ * Throws a GoogleError of kind 'retry' when nothing came back.
+ */
+export async function readIcsAddress(url: string): Promise<{ status: number; text: string }> {
+  const controller = new AbortController();
+  const budget = requestTimeout;
+  const started = Date.now();
+  try {
+    const response = await withDeadline(
+      calendarFetch(url, { method: 'GET', headers: { Accept: 'text/calendar' }, signal: controller.signal }),
+      budget,
+      () => controller.abort(),
+    );
+    const text = await withDeadline(response.text(), Math.max(1, budget - (Date.now() - started)), () => controller.abort());
+    return { status: response.status, text };
+  } catch {
+    throw new GoogleError('retry', 'the calendar link did not answer');
+  }
+}
+
 /** A body that is not a JSON object is `{}` — malformed is not a crash. */
 async function readJson(response: Response): Promise<Record<string, unknown>> {
   try {

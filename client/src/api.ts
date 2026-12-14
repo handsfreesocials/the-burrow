@@ -793,7 +793,9 @@ export type HubInboxItem = { id: string; item: string; type: 'Calendar' | 'Shopp
 export type HubShoppingItem = { id: string; item: string; aisle: string | null };
 export type HubPanelBlock =
   | { configured: false }
-  | { configured: true; live: boolean; problem?: string | null; inbox: HubInboxItem[]; shopping: HubShoppingItem[] };
+  | { configured: true; live: boolean; problem?: string | null; inbox: HubInboxItem[]; shopping: HubShoppingItem[]; todos?: HubDayTodo[] };
+/** A to-do for one day (Notion "Day to-dos"), shown at the bottom of that day. */
+export type HubDayTodo = { id: string; item: string; day: string; time: string | null; done: boolean; details: string | null };
 export type TrainingMeal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 export type TrainingTrackerSet = {
   id: string;
@@ -3652,7 +3654,7 @@ export const api = {
     call<GroceryPanelState>('/api/panel/m/grocery/state'),
   panelTasksToday: () => call<TasksBoard>('/api/panel/m/tasks/today'),
   /** The Family Hub's wall taps (Notion): Add or dismiss a waiting item, tick a shopping item. */
-  panelHub: (kind: 'inbox' | 'shopping', id: string, action: 'add' | 'dismiss' | 'tick') =>
+  panelHub: (kind: 'inbox' | 'shopping' | 'todo', id: string, action: 'add' | 'dismiss' | 'tick' | 'untick') =>
     call<{ ok: boolean; message?: string }>(`/api/panel/m/hub/${kind}/${id}/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }),
   /** The login-free wall reads the session; its controls go through `tasksWall` with a parent's wall session. */
   panelZoneMode: () => call<ZoneModeView>('/api/panel/m/tasks/zone-mode'),
