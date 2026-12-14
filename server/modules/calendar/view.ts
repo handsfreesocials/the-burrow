@@ -18,6 +18,7 @@ import {
   familyWorkLabel,
 } from './feeds.ts';
 import { buildPill } from './pill.ts';
+import * as who from './who.ts';
 import * as wallEvents from './wall-events.ts';
 import { allDayDays, clockLabel, dayOf, shiftDay, startOfDay, timedDays, tz } from './time.ts';
 import { demoCalendarEventRecords, demoCalendarFeeds, isCalendarDemo } from '../../demo/index.ts';
@@ -149,7 +150,8 @@ export function eventsBetween(db: DB, from: string, to: string, zone = tz(), vie
       .map((row) => toEvent(row, zone))
       .filter((event) => event.days.some((day) => day >= from && day <= to)),
   );
-  return wallEvents.READY ? wallEvents.withAddedBy(db, events, viewerId) : events;
+  const added = wallEvents.READY ? wallEvents.withAddedBy(db, events, viewerId) : events;
+  return who.READY ? who.withWho(db, added) : added;
 }
 
 export function rangeView(db: DB, from: string, to: string, at: number, viewerId: string | null = null): CalendarRange {

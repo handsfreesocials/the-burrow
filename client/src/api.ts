@@ -1122,6 +1122,8 @@ export type CalendarEvent = {
    * on an event the wall did not add (run ISA wall-kit, ISC-62).
    */
   added_by?: { name: string } | null;
+  /** The Peters' build: who is going, when someone at the wall took people off; absent is the whole family. */
+  who?: string[];
 };
 /** One countdown on the wall (run ISA wall-kit F4). */
 export type CalendarCountdown = {
@@ -3654,6 +3656,13 @@ export const api = {
     call<GroceryPanelState>('/api/panel/m/grocery/state'),
   panelTasksToday: () => call<TasksBoard>('/api/panel/m/tasks/today'),
   /** The Family Hub's wall taps (Notion): Add or dismiss a waiting item, tick a shopping item. */
+  /** The Peters' build: who is going to one event (all of the family, or nobody, is the family again). */
+  panelCalendarWho: (event: string, people: string[]) =>
+    call<{ ok: true; who: string[] | null }>('/api/panel/m/calendar/who', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event, people }),
+    }),
   panelHub: (kind: 'inbox' | 'shopping' | 'todo', id: string, action: 'add' | 'dismiss' | 'tick' | 'untick') =>
     call<{ ok: boolean; message?: string }>(`/api/panel/m/hub/${kind}/${id}/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }),
   /** The login-free wall reads the session; its controls go through `tasksWall` with a parent's wall session. */

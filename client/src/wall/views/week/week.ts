@@ -302,7 +302,7 @@ export function buildWeek({ from, data, now, failed, person, people }: WeekInput
   const held = data && data.from === from ? data : null;
   const zone = held?.tz ?? 'America/Chicago';
   const workPerson = held ? workOf(held, 'work:') : null;
-  const facesOf = (event: CalendarEvent) => eventFaces(event.title, people, event.feed === 'work' ? workPerson : null);
+  const facesOf = (event: CalendarEvent) => eventFaces(event.title, people, event.feed === 'work' ? workPerson : null, event.who);
   const shows = (faces: EventFaces) => showsFor(person, faces);
   const keptOf = (day: string): WeekDayHead['kept'] => (!held ? 'kept' : day < held.kept.from ? 'before' : day > held.kept.to ? 'after' : 'kept');
 
@@ -608,7 +608,7 @@ export function weekDayCard(day: string, model: WeekModel, data: WallCalendarWee
   ];
   const timed = data ? splitWeek(data.events, model.from, zone).parts
     .filter((part) => part.day === day)
-    .map((part) => ({ ...part, faces: eventFaces(part.event.title, people, part.event.feed === 'work' ? model.workPerson : null) }))
+    .map((part) => ({ ...part, faces: eventFaces(part.event.title, people, part.event.feed === 'work' ? model.workPerson : null, part.event.who) }))
     .filter((part) => showsFor(person, part.faces))
     .sort((a, b) => a.start - b.start || (a.event.title < b.event.title ? -1 : 1)) : [];
   const rows: DayRow[] = [

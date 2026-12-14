@@ -40,6 +40,7 @@ import { laneFiles, laneList, unclaimedFiles, withLaneFields } from '../../lib/l
 import type { TextNormalization } from '../../lib/text.ts';
 import type { BurrowModule, Ctx, ExportFile, RestorePeople, ViewCtx } from '../../module.ts';
 import * as countdowns from './countdowns.ts';
+import * as who from './who.ts';
 import * as wallEvents from './wall-events.ts';
 import * as wallWrite from './write/index.ts';
 import { ensureFeeds, feedRow, viewFeed } from './feeds.ts';
@@ -197,6 +198,7 @@ function exportCalendar(db: DB, text?: TextNormalization): ExportFile[] {
   return [
     ...(wallEvents.READY ? wallEvents.exportWallEvents(db, text) : []),
     ...(countdowns.READY ? countdowns.exportCountdowns(db, text) : []),
+    ...(who.READY ? who.exportWho(db) : []),
   ];
 }
 
@@ -207,11 +209,13 @@ function exportCalendar(db: DB, text?: TextNormalization): ExportFile[] {
 function restoreCalendar(db: DB, files: readonly ExportFile[], people: RestorePeople, text: TextNormalization): void {
   const events = laneFiles(files, wallEvents, wallEvents.FILES);
   const counts = laneFiles(files, countdowns, countdowns.FILES);
-  const unknown = unclaimedFiles(files, [events, counts]);
+  const whoFiles = laneFiles(files, who, who.FILES);
+  const unknown = unclaimedFiles(files, [events, counts, whoFiles]);
   if (unknown.length) throw new Error(`calendar export holds files no reader knows: ${unknown.map(({ path }) => path).join(', ')}`);
   db.transaction(() => {
     if (wallEvents.READY) wallEvents.restoreWallEvents(db, events, people, text);
     if (countdowns.READY) countdowns.restoreCountdowns(db, counts, people, text);
+    if (who.READY) who.restoreWho(db, whoFiles, people);
   })();
 }
 
@@ -226,6 +230,7 @@ export const calendar: BurrowModule = {
     },
     ...laneList(wallEvents, wallEvents.MIGRATIONS),
     ...laneList(countdowns, countdowns.MIGRATIONS),
+    ...laneList(who, who.MIGRATIONS),
   ],
   routes: [
     { method: 'GET', path: '/state', scope: 'calendar:read', handler: (ctx) => stateView(ctx.db, nowMs(), { viewerId: actorPerson(ctx.actor) }) },

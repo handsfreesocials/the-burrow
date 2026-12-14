@@ -55,6 +55,11 @@ export type CalendarEvent = {
    * on an event the wall did not add (run ISA wall-kit, ISC-62).
    */
   added_by?: { name: string } | null;
+  /**
+   * The Peters' build: who is going, when someone at the wall took people off
+   * (who.ts). Absent means the whole family's.
+   */
+  who?: string[];
 };
 
 /** One countdown on the wall (run ISA wall-kit F4). */

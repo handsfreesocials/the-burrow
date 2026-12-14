@@ -33,7 +33,7 @@ import { seedUsers, userId } from '../server/seed.ts';
 // The mirror's two, since Phase 56 lane D4 the countdowns a parent or Pat added and the hides of those that come by themselves,
 // and since lane H (calendar H1) the wall's own events by id, the adding switch and the write rows.
 const EXPECTED_TABLES = [
-  'calendar_countdown_hidden', 'calendar_countdowns', 'calendar_events', 'calendar_feeds',
+  'calendar_countdown_hidden', 'calendar_countdowns', 'calendar_event_who', 'calendar_events', 'calendar_feeds',
   'calendar_wall_events', 'calendar_wall_setting', 'calendar_wall_writes',
 ];
 
@@ -104,7 +104,7 @@ function actor(scopes: string[]): Actor {
 }
 
 describe('The Calendar registers, and unregisters, cleanly', () => {
-  test('brings exactly its seven tables, three migrations (the wall events\' and the countdowns lane\'s among them), and its whole surface', () => {
+  test('brings exactly its eight tables, four migrations (the wall events\', the countdowns lane\'s and the who lane\'s among them), and its whole surface', () => {
     const db = openDb(':memory:', allMigrations());
     const tables = db
       .query<{ name: string }, []>(
@@ -125,7 +125,7 @@ describe('The Calendar registers, and unregisters, cleanly', () => {
       order: 18,
     });
     expect(navigation().find(({ href }) => href === '/calendar')).toEqual(calendar.nav);
-    expect(calendar.migrations.map(({ name }) => name)).toEqual(['calendar/001_schema.sql', 'calendar/002_wall_events.sql', 'calendar/003_countdowns.sql']);
+    expect(calendar.migrations.map(({ name }) => name)).toEqual(['calendar/001_schema.sql', 'calendar/002_wall_events.sql', 'calendar/003_countdowns.sql', 'calendar/006_who.sql']);
     expect(
       calendar.routes.map(({ method, path, scope, admin }) => ({ method, path, scope, admin })),
     ).toEqual([

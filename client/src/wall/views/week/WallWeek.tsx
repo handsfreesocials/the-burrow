@@ -11,7 +11,7 @@
  * the hours shown fit the page, and anything outside them is named on its day.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { CalendarEvent, GroceryDinner, MapWeather, WallPerson } from '../../../api.ts';
+import { api, type CalendarEvent, type GroceryDinner, type MapWeather, type WallPerson } from '../../../api.ts';
 import { dinnerOn } from '../../dinner/dinner.ts';
 import { forecastFor } from '../../weather/sky.ts';
 import type { WallPanel } from '../../contract.ts';
@@ -238,7 +238,16 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
   }, []);
   const from = moveWeek(thisWeekFrom(now), state.offset);
   const read = useWallWeek(from);
-  const model = buildWeek({ from, data: read.data, now, failed: read.failed, person: state.person, people });
+  // The Peters' build: who is going, as just chosen here, shown at once before the next read agrees.
+  const [chosen, setChosen] = useState<ReadonlyMap<string, string[] | null>>(new Map());
+  const data = useMemo(() => withChosen(read.data, chosen), [read.data, chosen]);
+  const model = buildWeek({ from, data, now, failed: read.failed, person: state.person, people });
+  const choose = (event: string, who: string[]) => {
+    const all = who.length === 0 || who.length >= people.length;
+    const before = chosen.has(event) ? chosen.get(event)! : (read.data?.events.find((one) => one.id === event)?.who ?? null);
+    setChosen((prev) => new Map(prev).set(event, all ? null : who));
+    void api.panelCalendarWho(event, who).catch(() => setChosen((prev) => new Map(prev).set(event, before)));
+  };
   const [open, setOpen] = useState<Open>(null);
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 1832, h: 910 });
@@ -461,7 +470,7 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
       {sheet ? (
         <div ref={layer} data-week-layer="">
           {sheet.kind === 'event'
-            ? <WeekEventSheet model={model} data={read.data} id={sheet.id} day={sheet.day} now={now} people={people} weather={weather} dinner={dinner} onClose={() => setOpen(null)} />
+            ? <WeekEventSheet model={model} data={data} id={sheet.id} day={sheet.day} now={now} people={people} weather={weather} dinner={dinner} onClose={() => setOpen(null)} onWho={choose} />
             : <WallDaySheet
               key={`${sheet.day}|${state.person ?? ''}`}
               card={weekDayCard(sheet.day, model, read.data, now, state.person, people)}
@@ -489,6 +498,44 @@ function WhoList({ faces, people }: { faces: EventFaces; people: readonly WallPe
   );
 }
 
+/**
+ * The Peters' build: everyone's face on the event, lit when they are going.
+ * The whole family is lit until someone is taken off; a tap takes them off or
+ * puts them back, and the week's faces and person filter follow.
+ */
+function WhoPicker({ faces, people, onPick }: { faces: EventFaces; people: readonly WallPerson[]; onPick: (who: string[]) => void }) {
+  const going = faces.kind === 'family' ? people.map((person) => person.id) : faces.ids;
+  return (
+    <div className="wall-week-who wall-week-whopick" role="group" aria-label="Who's going">
+      {people.map((person) => {
+        const on = going.includes(person.id);
+        const next = on ? going.filter((id) => id !== person.id) : people.map((one) => one.id).filter((id) => id === person.id || going.includes(id));
+        return (
+          <button key={person.id} type="button" className={`wall-week-whochip${on ? ' is-on' : ''}`} data-week-who={person.id} aria-pressed={on}
+            aria-label={`${person.name}: ${on ? 'going, tap to take off' : 'not going, tap to add'}`} disabled={on && going.length === 1} onClick={() => onPick(next)}>
+            <PersonMark shape="event" id={person.id} size="event" />
+            <span>{person.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The week's events with any choices made here laid over the last read. */
+export function withChosen(data: WallCalendarWeek | null, chosen: ReadonlyMap<string, string[] | null>): WallCalendarWeek | null {
+  if (!data || chosen.size === 0) return data;
+  return {
+    ...data,
+    events: data.events.map((event) => {
+      if (!chosen.has(event.id)) return event;
+      const who = chosen.get(event.id);
+      const { who: _old, ...rest } = event;
+      return who && who.length ? { ...rest, who } : rest;
+    }),
+  };
+}
+
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
     <>
@@ -498,7 +545,7 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: string; child
   );
 }
 
-export function WeekEventSheet({ model, data, id, day, now, people, weather, dinner, onClose }: {
+export function WeekEventSheet({ model, data, id, day, now, people, weather, dinner, onClose, onWho }: {
   model: WeekModel;
   data: WallCalendarWeek | null;
   id: string;
@@ -508,6 +555,8 @@ export function WeekEventSheet({ model, data, id, day, now, people, weather, din
   weather: MapWeather | undefined;
   dinner: GroceryDinner[] | undefined;
   onClose: () => void;
+  /** The Peters' build: a tap on a face takes that person off the event, or puts them back. */
+  onWho?: (event: string, who: string[]) => void;
 }) {
   const event = model.events.get(id);
   if (!event || !data) return null;
@@ -515,7 +564,7 @@ export function WeekEventSheet({ model, data, id, day, now, people, weather, din
   const facts = eventFacts(event, activeDay, wallToday(now), data.tz, data.work_label);
   const bar = model.bars.find((one) => one.id === id);
   const part = model.timed.flat().find((one) => one.id === id) ?? null;
-  const faces: EventFaces = bar?.faces ?? part?.faces ?? eventFaces(event.title, people, event.feed === 'work' ? model.workPerson : null);
+  const faces: EventFaces = bar?.faces ?? part?.faces ?? eventFaces(event.title, people, event.feed === 'work' ? model.workPerson : null, event.who);
   const forecast = <DayForecast weather={weather} day={activeDay} now={new Date(now)} on="card" size="line" />;
   const supper = <DayDinner dinner={dinner} day={activeDay} on="card" />;
   return (
@@ -540,8 +589,8 @@ export function WeekEventSheet({ model, data, id, day, now, people, weather, din
             <Fact icon={<><path d="M24 43s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z" /><circle cx="24" cy="19" r="5" /></>} label="Where"><span className="wall-week-where">{facts.where}</span></Fact>
           ) : null}
           {people.length ? (
-            <Fact icon={<><circle cx="17" cy="17" r="7" /><circle cx="33" cy="19" r="6" /><path d="M5 40c0-8 6-13 12-13s12 5 12 13M27 40c0-6 3-10 7-10s9 4 9 10" /></>} label="Who">
-              <WhoList faces={faces} people={people} />
+            <Fact icon={<><circle cx="17" cy="17" r="7" /><circle cx="33" cy="19" r="6" /><path d="M5 40c0-8 6-13 12-13s12 5 12 13M27 40c0-6 3-10 7-10s9 4 9 10" /></>} label="Who's going">
+              {onWho ? <WhoPicker faces={faces} people={people} onPick={(who) => onWho(event.id, who)} /> : <WhoList faces={faces} people={people} />}
             </Fact>
           ) : null}
         </div>

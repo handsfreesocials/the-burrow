@@ -27,6 +27,7 @@ import { firstPanelAnswer } from '../../lib/lane-seams.ts';
 import type { PanelApiCtx } from '../../module.ts';
 import * as week from './week.ts';
 import * as wallWrite from './write/index.ts';
+import * as who from './who.ts';
 import { anyStale, familyWorkLabel, forFamily, syncedAt, viewFeeds } from './feeds.ts';
 import { syncWindow } from './sync.ts';
 import { dayOf, shiftDay, tz } from './time.ts';
@@ -125,5 +126,6 @@ export function calendarPanelApi(ctx: PanelApiCtx): Promise<Response | null> {
   return firstPanelAnswer(ctx, monthPanelApi, [
     [week, week.weekPanelApi],
     [wallWrite, wallWrite.writePanelApi],
+    [who, who.whoPanelApi],
   ]);
 }

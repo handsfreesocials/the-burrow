@@ -75,7 +75,13 @@ export type EventFaces = { kind: 'people'; ids: string[] } | { kind: 'family' };
  * event came from: a work event wears their face first, then anyone else its
  * title names (ISC-16), and never the whole family's mark.
  */
-export function eventFaces(title: string, people: readonly NamedPerson[], work: string | null = null): EventFaces {
+export function eventFaces(title: string, people: readonly NamedPerson[], work: string | null = null, who?: readonly string[] | null): EventFaces {
+  // The Peters' build: people chosen at the wall win over names read from the title.
+  if (who && who.length) {
+    const chosen = who.filter((id) => people.some((person) => person.id === id));
+    if (chosen.length && chosen.length < people.length) return { kind: 'people', ids: work ? [work, ...chosen.filter((id) => id !== work)] : chosen };
+    if (chosen.length) return work ? { kind: 'people', ids: [work, ...chosen.filter((id) => id !== work)] } : { kind: 'family' };
+  }
   const named = peopleInTitle(title, people);
   const ids = work ? [work, ...named.filter((id) => id !== work)] : named;
   return ids.length ? { kind: 'people', ids } : { kind: 'family' };
@@ -93,4 +99,9 @@ type DayLike = { feeds?: readonly FeedLike[] | null };
 export function workOf(calendar: DayLike | null | undefined, eventId: string): string | null {
   if (!eventId.startsWith('work:')) return null;
   return calendar?.feeds?.find((feed) => feed.id === 'work')?.person?.id || null;
+}
+
+/** Who the wall says is going to an event (calendar/who.ts), or null while it is everyone's. */
+export function whoOf(calendar: { events?: readonly { id: string; who?: readonly string[] }[] | null } | null | undefined, eventId: string): readonly string[] | null {
+  return calendar?.events?.find((event) => event.id === eventId)?.who ?? null;
 }

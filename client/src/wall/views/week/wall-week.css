@@ -352,3 +352,18 @@
 .wall-week-todo-words b { font-size: 20px; font-weight: 600; }
 .wall-week-todo.is-done .wall-week-todo-words b { text-decoration: line-through; color: var(--ink-2); }
 .wall-week-todo:disabled { opacity: .7; }
+
+/* The Peters' build: who's going, tapped on and off in the event's sheet. */
+.wall-week-whopick { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.wall-week-whochip {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 64px; min-width: 64px; padding: 6px 16px 6px 8px;
+  border: 3px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink-2);
+  font: inherit; font-size: 20px; font-weight: 700;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.wall-week-whochip > * { pointer-events: none; }
+.wall-week-whochip:not(.is-on) { opacity: .55; text-decoration: line-through; }
+.wall-week-whochip.is-on { border-color: var(--accent); color: var(--ink); background: var(--clean-wait); }
+.wall-week-whochip:disabled { cursor: default; }
