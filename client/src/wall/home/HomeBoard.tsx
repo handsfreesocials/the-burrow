@@ -1,19 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { WeatherSheet } from '../weather/WeatherSheet.tsx';
 import type { WallDoor, WallPanel } from '../contract.ts';
 import { usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
 import { WallHeader } from './WallHeader.tsx';
 import { TodayCard } from './TodayCard.tsx';
-import type { HubDayTodo, HubPanelBlock } from '../../api.ts';
-import { wallToday } from '../views/month.ts';
-
-/** Today's to-dos from the Family Hub, for the Today card. */
-function todayTodos(hub: HubPanelBlock | undefined, now: Date): HubDayTodo[] {
-  if (!hub || !hub.configured) return [];
-  const today = wallToday(now.getTime());
-  return (hub.todos ?? []).filter((todo) => todo.day === today);
-}
 import { MusicCard } from './MusicCard.tsx';
-import { TasksCard } from './TasksCard.tsx';
+import { TodoCard } from './TodoCard.tsx';
 import { PhotoCard } from './PhotoCard.tsx';
 import { ApproveCard } from './ApproveCard.tsx';
 import { Dock } from './Dock.tsx';
@@ -70,19 +62,22 @@ export function HomeBoard({
   const blocks = panel?.blocks;
   const turn = usePensieveTurn(wallSlides(blocks?.pensieve).length);
   const day = houseDay(now);
+  const [weatherOpen, setWeatherOpen] = useState(false);
   const shown = wallPlacesToday(places, blocks?.grocery?.dinner, day, blocks?.map?.weather, now, blocks?.pensieve?.people, blocks?.calendar?.countdowns);
   return (
     <WallPlacesShown.Provider value={shown}>
     <div className="wall-home" inert={under}>
-      <WallHeader now={now} lost={lost} weather={blocks?.map?.weather} places={shown} houseName={panel?.branding?.houseName} />
-      <TodayCard calendar={blocks?.calendar} now={now} todos={todayTodos(blocks?.hub, now)} />
+      <WallHeader now={now} lost={lost} weather={blocks?.map?.weather} places={shown} houseName={panel?.branding?.houseName} onWeather={() => setWeatherOpen(true)} />
+      <TodayCard calendar={blocks?.calendar} now={now} />
       {shown.includes('dinner') ? <div className="wall-place" data-place="dinner"><DinnerLine dinner={blocks?.grocery?.dinner} day={day} /></div> : null}
       <MusicCard map={blocks?.map} busy={music.busy} problem={music.problem} onMedia={music.onMedia} />
-      <TasksCard board={blocks?.tasks} onRing={onRing} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} />
+      {/* The Peters' build: the To-do list in the Tasks card's place; the children's rings are behind the Chores door. */}
+      <TodoCard hub={blocks?.hub} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} />
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
       <PhotoCard block={blocks?.pensieve} index={turn} onOpen={onMemories} />
       <ApproveCard block={blocks?.hub} />
       <Dock onDoor={onDoor} pat={pat} />
+      {weatherOpen ? <WeatherSheet weather={blocks?.map?.weather} now={now} onClose={() => setWeatherOpen(false)} /> : null}
     </div>
     </WallPlacesShown.Provider>
   );

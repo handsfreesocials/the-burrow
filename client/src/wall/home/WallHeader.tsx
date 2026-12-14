@@ -16,6 +16,8 @@ export type WallHeaderProps = {
   places?: readonly WallPlaceId[];
   /** The family's name for the house (family.local.json's houseName). */
   houseName?: string;
+  /** The Peters' build: a tap on the weather opens today's hours (weather/WeatherSheet.tsx). */
+  onWeather?: () => void;
 };
 
 /**
@@ -52,7 +54,7 @@ export function WallHeader(props: WallHeaderProps) {
   return <HeaderRoomGate><WallHeaderRow {...props} /></HeaderRoomGate>;
 }
 
-function WallHeaderRow({ now, lost, weather, places = [], houseName }: WallHeaderProps) {
+function WallHeaderRow({ now, lost, weather, places = [], houseName, onWeather }: WallHeaderProps) {
   const clock = houseClock(now);
   const room = useHeaderRoom();
   const timers = room.timers;
@@ -68,7 +70,11 @@ function WallHeaderRow({ now, lost, weather, places = [], houseName }: WallHeade
       </div>
       {timers ? <TimerPills /> : null}
       {places.includes('timer') ? <div className="wall-place" data-place="timer"><TimerControl /></div> : null}
-      {weatherOn ? <div className="wall-place" data-place="weather"><HeaderWeather weather={weather} now={now} /></div> : null}
+      {weatherOn ? <div className="wall-place" data-place="weather">
+        {onWeather && weather?.hours?.length
+          ? <button type="button" className="wall-wx-open" data-wx-open="" aria-label="Today's weather, hour by hour" onClick={onWeather}><HeaderWeather weather={weather} now={now} /></button>
+          : <HeaderWeather weather={weather} now={now} />}
+      </div> : null}
       <div className="wall-when">
         {dateUnder ? null : <div className="wall-date">{timers ? houseShortDate(now) : clock.date}</div>}
         <div className="wall-clock">{clock.time}<span>{clock.half}</span></div>

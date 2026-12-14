@@ -203,3 +203,24 @@ html.wall-doc body { background-color: var(--bg); }
 .app.panel.wall .wall-today-todos h3 { margin: 0 0 2px; font-size: 20px; font-weight: 800; color: var(--ink-2); }
 .app.panel.wall .wall-today-todos h3 em { font-style: normal; font-weight: 600; }
 .app.panel.wall .wall-today-todos .wall-week-todo-words b { font-size: 24px; }
+
+/* ---------- the To-do card, in the Tasks card's place (the Peters' build, mockup approved 2026-12-14) ---------- */
+.app.panel.wall .wall-todo .wall-label { display: flex; justify-content: space-between; align-items: baseline; }
+.app.panel.wall .wall-todo-list { flex: 1; min-height: 0; overflow: clip; }
+.app.panel.wall .wall-todo-group h3 { margin: 14px 0 2px; font-size: 20px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.app.panel.wall .wall-todo-group[data-todo-group="late"] h3 { color: var(--clean-late); }
+.app.panel.wall .wall-todo-row {
+  appearance: none; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; height: 64px;
+  margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.app.panel.wall .wall-todo-row:disabled { opacity: .6; }
+.app.panel.wall .wall-todo-row .wall-week-box { flex: none; }
+.app.panel.wall .wall-todo-row.is-done .wall-week-box { border-color: var(--accent); background: var(--accent); }
+.app.panel.wall .wall-todo-when { flex: none; width: 96px; font-size: 20px; font-weight: 700; color: var(--accent-ink); }
+.app.panel.wall .wall-todo-row.is-late .wall-todo-when { color: var(--clean-late); }
+.app.panel.wall .wall-todo-row b { flex: 1; min-width: 0; font-size: 24px; font-weight: 600; white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
+.app.panel.wall .wall-todo-row.is-done b { text-decoration: line-through; color: var(--ink-2); }
+.app.panel.wall .wall-todo-more { margin: 12px 0 0; font-size: 20px; font-weight: 600; color: var(--accent-ink); }
+.app.panel.wall .wall-todo-empty { margin: 60px 0 0; text-align: center; font-size: 26px; line-height: 1.4; color: var(--ink-2); }
+.app.panel.wall .wall-todo-empty b { display: block; font-size: 34px; font-weight: 800; color: var(--ink); }

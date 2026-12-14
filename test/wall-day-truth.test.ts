@@ -73,7 +73,9 @@ describe('another day', () => {
     const html = home(todaysPanel(SATURDAY_PANEL, SUNDAY), SUNDAY);
     for (const words of YESTERDAY) expect(html, words).not.toContain(words);
     expect(html).toContain('The calendar is not on the wall');
-    expect(html).toContain('No task lists are on the wall today');
+    // The Peters' build: the To-do card holds the Tasks card's place, and is not a day's either.
+    expect(html).toContain('The to-do list is not on the wall');
+    expect(html).not.toContain('data-todo=');
     expect(html).not.toContain('data-wall-ring');
     // The photo card says it does not hold the day's photos, and opens nothing.
     expect(html).toContain('The family photos are not on the wall');

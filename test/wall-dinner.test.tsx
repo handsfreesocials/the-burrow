@@ -192,7 +192,8 @@ describe('ISC-93 no carry over: a day with no dinner says nothing; yesterday\'s 
                 }));
                 const earning = Boolean(tasks?.lists.some((list) => list.koin));
                 const label = `${count} events${withAllDay ? ' and an all-day one' : ''}, ${JSON.stringify(grocery)}${map ? ', with the weather' : ''}${countdowns ? ', with a countdown' : ''}${owlery?.note ? ', with a note' : owlery ? ', with no note' : ''}${wall ? ', with the wall adding' : ''}${tasks ? (earning ? ', with the girls earning Koin' : ', with nobody earning Koin') : ''}`;
-                expect(built.match(/data-place="koin"/g)?.length ?? 0, label).toBe(earning ? tasks!.lists.length : 0);
+                // The Peters' build: the children's rings, and their Koin, are behind the Chores door, never on the home board.
+                expect(built.match(/data-place="koin"/g)?.length ?? 0, label).toBe(0);
                 expect(built.includes('data-place="weather"'), label).toBe(map !== undefined);
                 expect(built.includes('data-place="countdown"'), label).toBe(countdowns !== undefined);
                 expect(built.includes('data-place="note"'), label).toBe(true);

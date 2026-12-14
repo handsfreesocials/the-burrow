@@ -215,8 +215,8 @@ describe('a day\'s forecast (ISC-31)', () => {
 });
 
 describe('the weather\'s files keep the wall\'s rules', () => {
-  test('the corpus is the folder\'s five files', () => {
-    expect(FILES.sort()).toEqual([`${DIR}/DayForecast.tsx`, `${DIR}/HeaderRoom.tsx`, `${DIR}/HeaderWeather.tsx`, `${DIR}/sky.ts`, `${DIR}/wall-weather.css`]);
+  test('the corpus is the folder\'s seven files', () => {
+    expect(FILES.sort()).toEqual([`${DIR}/DayForecast.tsx`, `${DIR}/HeaderRoom.tsx`, `${DIR}/HeaderWeather.tsx`, `${DIR}/WeatherSheet.tsx`, `${DIR}/hours.ts`, `${DIR}/sky.ts`, `${DIR}/wall-weather.css`]);
   });
 
   test('nothing asks anyone for anything: no fetch, no call, no address, no socket, no picture tag (ISC-33)', () => {
