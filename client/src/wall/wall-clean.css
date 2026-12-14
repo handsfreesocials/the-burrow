@@ -191,3 +191,15 @@ html.wall-doc body { background-color: var(--bg); }
 .wall-hub-item:disabled { opacity: .5; }
 .wall-hub-box { flex: none; width: 34px; height: 34px; border: 3px solid var(--ink-3); border-radius: 10px; background: var(--surface); }
 .wall-hub-none { margin: 0; font-size: 28px; color: var(--ink-2); }
+
+/* Week events in the clean look (approved mockup): light cards with a blue edge, and times you can read. */
+.app.panel.wall .wall-week-blk { background-color: var(--clean-wait); background-image: none; color: var(--ink); box-shadow: inset 6px 0 0 var(--accent), var(--shadow); }
+.app.panel.wall .wall-week-blk time { color: var(--accent-ink); }
+.app.panel.wall .wall-week-blk .wall-month-case { stroke: var(--accent-ink); }
+.app.panel.wall .wall-week-real { background: var(--accent); }
+
+/* Today's to-dos on the home Today card (the Peters' build). */
+.app.panel.wall .wall-today-todos { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.app.panel.wall .wall-today-todos h3 { margin: 0 0 2px; font-size: 20px; font-weight: 800; color: var(--ink-2); }
+.app.panel.wall .wall-today-todos h3 em { font-style: normal; font-weight: 600; }
+.app.panel.wall .wall-today-todos .wall-week-todo-words b { font-size: 24px; }

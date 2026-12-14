@@ -46,6 +46,7 @@ import {
   type WeekPart,
 } from './week.ts';
 import { useWeekState, weekStore } from './state.ts';
+import { DayNotes, dayNotes, dayTodos, useTodoTicks } from './DayNotes.tsx';
 import './wall-week.css';
 
 export const READY: boolean = true;
@@ -122,14 +123,16 @@ const GUT = 86;
 const GAP = 6;
 const HEAD_T = 16;
 const HEAD_H = 88;
-const LANE_H = 70;
 const LINE_H = 34;
+/** The Peters' build: each day's notes and to-dos sit in a strip under its hours, as on their paper calendar. */
+export const NOTES_H = 300;
 
 export type WeekGeometry = {
   colW: number;
   colX: (column: number) => number;
   bandTop: number;
-  bandMoreTop: number;
+  /** The top of each day's notes and to-dos strip. */
+  notesTop: number;
   earlierTop: number;
   gridTop: number;
   gridBottom: number;
@@ -143,16 +146,16 @@ export function weekGeometry(model: WeekModel, width: number, height: number): W
   const colW = (width - GUT - 7 * GAP) / 7;
   const colX = (column: number) => GUT + GAP + column * (colW + GAP);
   const bandTop = HEAD_T + HEAD_H + 8;
-  let y = bandTop + model.lanes * LANE_H;
-  const bandMoreTop = y;
-  if (model.bandMore.some(Boolean)) y += LINE_H;
+  // All-day things no longer sit in a band at the top: they are notes in the strip under each day.
+  let y = bandTop;
   const earlierTop = y;
   if (model.earlier.some(Boolean)) y += LINE_H;
   const gridTop = y + 12;
-  const laterTop = height - 36;
-  const gridBottom = model.later.some(Boolean) ? laterTop - 12 : height - 12;
+  const notesTop = height - NOTES_H;
+  const laterTop = notesTop - 44;
+  const gridBottom = model.later.some(Boolean) ? laterTop - 12 : notesTop - 20;
   const perMinute = (gridBottom - gridTop) / Math.max(1, model.hours.to - model.hours.from);
-  return { colW, colX, bandTop, bandMoreTop, earlierTop, gridTop, gridBottom, laterTop, bottom: height, y: (minutes) => gridTop + (minutes - model.hours.from) * perMinute };
+  return { colW, colX, bandTop, notesTop, earlierTop, gridTop, gridBottom, laterTop, bottom: height, y: (minutes) => gridTop + (minutes - model.hours.from) * perMinute };
 }
 
 // ── small pieces ──
@@ -199,28 +202,6 @@ function MoreWords({ start, count, faces }: { start: number; count: number; face
       <b className="wall-week-bt">+{count} more</b>
       <span className="wall-week-mf"><EventRings faces={faces} size="tiny" /></span>
     </>
-  );
-}
-
-function Bar({ bar, geo, onOpen }: { bar: WeekBar; geo: WeekGeometry; onOpen: (id: string, day: number) => void }) {
-  const left = geo.colX(bar.from) + (bar.startsHere ? 6 : 0);
-  const right = geo.colX(bar.to) + geo.colW - (bar.endsHere ? 6 : 0);
-  const cls = ['wall-week-abar', bar.work ? 'is-work' : '', bar.past ? 'is-past' : '', bar.startsHere ? '' : 'runs-in', bar.endsHere ? '' : 'runs-on', bar.from === bar.to ? 'is-narrow' : ''].filter(Boolean).join(' ');
-  return (
-    <button
-      type="button"
-      className={cls}
-      data-week-bar-event={bar.id}
-      style={{ left, top: geo.bandTop + bar.lane * LANE_H, width: right - left }}
-      aria-label={`${bar.title}${bar.range ? `, ${bar.range}` : ', all day'}`}
-      onClick={() => onOpen(bar.id, bar.from)}
-    >
-      {bar.startsHere ? null : <Arrow way="left" />}
-      <b>{bar.title}</b>
-      {bar.range && (bar.startsHere || bar.event.days.length >= LONG_EVENT_DAYS) ? <small>{bar.range}</small> : null}
-      <EventRings faces={bar.faces} size="bar" />
-      {bar.endsHere ? null : <Arrow way="right" />}
-    </button>
   );
 }
 
@@ -318,6 +299,9 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
 
   const weather = panel.blocks.map?.weather;
   const dinner = panel.blocks.grocery?.dinner;
+  const hub = panel.blocks.hub;
+  const todos = hub && hub.configured ? hub.todos ?? [] : [];
+  const ticks = useTodoTicks();
   const nowDate = new Date(now);
   const covered = !!model.cover;
   // The now line, only while it is drawn: the hours beside its tag make room for it.
@@ -339,7 +323,6 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
           index === 0 ? <b key={line}>{model.corner.warn ? <Warn /> : <Check />}{line}</b> : <span key={line}>{line}</span>
         ))}
       </div>
-      {model.lanes && !covered ? <div className="wall-week-glabel" style={{ top: geo.bandTop + 8 }}>all day,<br />or more</div> : null}
       {model.earlier.some(Boolean) && !covered ? <div className="wall-week-glabel" style={{ top: geo.earlierTop + 4 }}>earlier</div> : null}
       {model.later.some(Boolean) && !covered ? <div className="wall-week-glabel" style={{ top: geo.laterTop + 6 }}>later</div> : null}
       {hours.map((h) => (nowY !== null && geo.y(h) > nowY - 30 && geo.y(h) < nowY + 62 ? null : (
@@ -382,21 +365,17 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
         );
       })}
 
-      {covered ? null : model.bars.map((bar) => <Bar key={bar.id} bar={bar} geo={geo} onOpen={(id, column) => setOpen({ kind: 'event', id, day: model.days[column]!.day })} />)}
-
-      {covered ? null : model.bandMore.map((more, column) => (more ? (
-        <button
-          key={`band-more-${column}`}
-          type="button"
-          className="wall-week-strip wall-week-bandmore"
-          data-week-band-more={model.days[column]!.day}
-          style={{ left: geo.colX(column) + 6, top: geo.bandMoreTop, width: geo.colW - 12, height: LINE_H }}
-          aria-label={`${more.count} more all-day ${more.count === 1 ? 'event' : 'events'}: open the day`}
-          onClick={() => setOpen({ kind: 'day', day: model.days[column]!.day })}
-        >
-          <b>+{more.count} more</b>
-        </button>
-      ) : null))}
+      {covered ? null : model.days.map((head) => (
+        <DayNotes
+          key={`notes-${head.day}`}
+          day={head.day}
+          notes={dayNotes(model, head.column)}
+          todos={dayTodos(todos, head.day)}
+          ticks={ticks}
+          style={{ left: geo.colX(head.column), top: geo.notesTop, width: geo.colW, height: NOTES_H - 4 }}
+          onOpen={(id) => setOpen({ kind: 'event', id, day: head.day })}
+        />
+      ))}
 
       {covered ? null : ([['earlier', model.earlier, geo.earlierTop], ['later', model.later, geo.laterTop]] as const).flatMap(([which, lines, top]) => lines.map((line, column) => (line ? (
         <div key={`${which}-${column}`} className="wall-week-strip" data-week-line={which} style={{ left: geo.colX(column) + 2, top, width: geo.colW - 4, height: LINE_H }}>

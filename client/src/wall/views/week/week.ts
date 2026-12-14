@@ -60,9 +60,9 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 
 // ── weeks ──
 
-/** The Sunday on or before a day: the family's week begins on Sunday, as the month's grid does. */
+/** The Monday on or before a day: the Peters' week runs Monday to Sunday, as their paper calendar did. */
 export function weekOf(day: string): string {
-  return addDays(day, -noonUtc(day).getUTCDay());
+  return addDays(day, -((noonUtc(day).getUTCDay() + 6) % 7));
 }
 
 /** The week the house is in now, by the header's house day. */

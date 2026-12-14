@@ -1,5 +1,6 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
-import type { CalendarDayView } from '../../api.ts';
+import type { CalendarDayView, HubDayTodo } from '../../api.ts';
+import { todoTime, useTodoTicks } from '../views/week/DayNotes.tsx';
 import { todayCard, TODAY_BUDGET, TODAY_ROW_PX } from './today.ts';
 import { TODAY_BUDGET_WITH_DINNER, TODAY_ROW_PX_WITH_PEOPLE, WallPlacesShown, type WallPlaceId } from './places.ts';
 import { EventPeople } from '../people/EventPeople.tsx';
@@ -58,9 +59,16 @@ function splitNotice(line: string): [string, string | null] {
  * the board; the card leaves it the room only on a day the board draws it).
  * While their lanes are off neither is drawn and the card is as it was.
  */
-export function TodayCard({ calendar, now, places: named }: {
+/** The Peters' build: at most this many of today's to-dos on the card, each a 64 px tick row. */
+export const TODAY_TODOS_SHOWN = 3;
+const TODO_ROW_PX = 64;
+const TODO_HEAD_PX = 30;
+
+export function TodayCard({ calendar, now, todos = [], places: named }: {
   calendar: CalendarDayView | null | undefined;
   now: Date;
+  /** Today's to-dos (the Family Hub's day list), ticked here as on the week's strip. */
+  todos?: readonly HubDayTodo[];
   /** The places drawn: the home board's for today (WallPlacesShown), unless a test names them. */
   places?: readonly WallPlaceId[];
 }) {
@@ -69,8 +77,11 @@ export function TodayCard({ calendar, now, places: named }: {
   const places = named ?? shown;
   const people = places.includes('people');
   const dinnerOn = places.includes('dinner');
+  const ticks = useTodoTicks();
+  const todosShown = todos.slice(0, TODAY_TODOS_SHOWN);
+  const todoRoom = todosShown.length ? TODO_HEAD_PX + todosShown.length * TODO_ROW_PX : 0;
   const card = calendar
-    ? todayCard(calendar, now, dinnerOn ? TODAY_BUDGET_WITH_DINNER : TODAY_BUDGET, people ? TODAY_ROW_PX_WITH_PEOPLE : TODAY_ROW_PX)
+    ? todayCard(calendar, now, (dinnerOn ? TODAY_BUDGET_WITH_DINNER : TODAY_BUDGET) - todoRoom, people ? TODAY_ROW_PX_WITH_PEOPLE : TODAY_ROW_PX)
     : null;
   useTitleFit(ref, card ? card.rows.map((row) => `${row.id}:${row.kind}:${row.flag ?? ''}:${row.title}`).join('|') : '');
   return (
@@ -91,6 +102,22 @@ export function TodayCard({ calendar, now, places: named }: {
             </div>
           ))}
           {card.more ? <p className="wall-today-more" data-today-more="">{card.more}</p> : null}
+          {todosShown.length ? (
+            <div className="wall-today-todos" data-today-todos="">
+              <h3>To-do{todos.length > todosShown.length ? <em> · +{todos.length - todosShown.length} more</em> : null}</h3>
+              {todosShown.map((todo) => {
+                const done = ticks.done(todo);
+                const time = todoTime(todo.time);
+                return (
+                  <button key={todo.id} type="button" className={`wall-week-todo${done ? ' is-done' : ''}`} data-today-todo={todo.id} aria-pressed={done}
+                    aria-label={`${done ? 'Untick' : 'Tick'} ${todo.item}${time ? ` at ${time}` : ''}`} disabled={ticks.busy(todo)} onClick={() => ticks.toggle(todo)}>
+                    <span className="wall-week-box" aria-hidden="true">{done ? <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : null}</span>
+                    <span className="wall-week-todo-words">{time ? <em>{time}</em> : null}<b>{todo.item}</b></span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
           {card.empty ? <p className="wall-today-empty">{card.empty}</p> : null}
           {card.notices.length ? (
             <div className="wall-today-notices" role="status">

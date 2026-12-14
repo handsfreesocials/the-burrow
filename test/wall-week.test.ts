@@ -279,19 +279,20 @@ describe('overlap: side by side, then "+N more" (ISC-21)', () => {
 
 describe('now: a line at the current time on today\'s column (ISC-22)', () => {
   test('now line: it sits at the minute now on today\'s column, and the door\'s clock refreshes it within 60 s', () => {
-    const m = model([]);
-    expect(m.now).toEqual({ column: 2, minutes: 14 * 60 + 34 });
+    // The Peters' build: the week runs Monday to Sunday, so this week starts Monday 23 and Tuesday is column 1.
+    const mon = (now: number) => buildWeek({ from: '2026-11-23', data: week([]), now, failed: false, person: null, people: PEOPLE });
+    expect(mon(NOW).now).toEqual({ column: 1, minutes: 14 * 60 + 34 });
     // To the second: the line stands where now is, not at the last whole minute.
-    expect(model([], { now: NOW + 45_000 }).now!.minutes).toBe(14 * 60 + 34.75);
-    expect(model([], { now: NOW + 60_000 }).now!.minutes).toBe(14 * 60 + 35);
+    expect(mon(NOW + 45_000).now!.minutes).toBe(14 * 60 + 34.75);
+    expect(mon(NOW + 60_000).now!.minutes).toBe(14 * 60 + 35);
     // WallDayDoor ticks its `now` every MONTH_CLOCK_MS (startMonthClock), which the page draws the line from.
     expect(MONTH_CLOCK_MS).toBeLessThanOrEqual(60_000);
     expect(source('client/src/wall/views/WallDayDoor.tsx')).toContain('<WallWeek panel={panel} now={now} visible={page === \'week\'} />');
     // The hours reach to cover now when the week needs them (7 AM to 10 PM), and there is no line outside them.
-    const evening = model([], { now: Date.parse('2026-11-25T03:10:00Z') });
-    expect(evening.now).toEqual({ column: 2, minutes: 21 * 60 + 10 });
+    const evening = mon(Date.parse('2026-11-25T03:10:00Z'));
+    expect(evening.now).toEqual({ column: 1, minutes: 21 * 60 + 10 });
     expect(evening.hours.to).toBeGreaterThanOrEqual(22 * 60);
-    expect(model([], { now: Date.parse('2026-11-25T05:30:00Z') }).now).toBeNull();
+    expect(mon(Date.parse('2026-11-25T05:30:00Z')).now).toBeNull();
     // Another week holds no line.
     expect(buildWeek({ from: '2026-11-29', data: null, now: NOW, failed: false, person: null, people: PEOPLE }).now).toBeNull();
   });
@@ -342,14 +343,16 @@ describe('outside: an event outside the hours is named on its day (ISC-25)', () 
 
 describe('moving: the week before, the week after, back to this week (ISC-26)', () => {
   test('moving: one step a week either way, and the title says the week in words', () => {
-    expect(weekOf('2026-11-24')).toBe('2026-11-22');
-    expect(thisWeekFrom(NOW)).toBe('2026-11-22');
+    // The Peters' build: weeks begin on Monday.
+    expect(weekOf('2026-11-24')).toBe('2026-11-23');
+    expect(weekOf('2026-11-22')).toBe('2026-11-16');
+    expect(thisWeekFrom(NOW)).toBe('2026-11-23');
     expect(moveWeek('2026-11-22', -1)).toBe('2026-11-15');
     expect(moveWeek('2026-11-22', 1)).toBe('2026-11-29');
     expect(weekTitle('2026-11-22')).toBe('Nov 22 – 28');
     expect(weekTitle('2026-11-29')).toBe('Nov 29 – Dec 5');
-    const m = model([]);
-    expect([m.prev, m.next, m.thisWeek]).toEqual(['Nov 15', 'Nov 29', true]);
+    const m = buildWeek({ from: '2026-11-23', data: week([]), now: NOW, failed: false, person: null, people: PEOPLE });
+    expect([m.prev, m.next, m.thisWeek]).toEqual(['Nov 16', 'Nov 30', true]);
     const store = createWeekStore();
     store.set({ offset: 2, person: 'u-alma' });
     expect(store.get()).toEqual({ offset: 2, person: 'u-alma' });
@@ -359,8 +362,8 @@ describe('moving: the week before, the week after, back to this week (ISC-26)', 
     setSystemTime(new Date(NOW));
     try {
       const nav = withFaces(createElement(WallWeekNav));
-      expect(nav).toMatch(/data-week-move="-1" aria-label="The week before: Nov 15"/);
-      expect(nav).toMatch(/data-week-move="1" aria-label="The week after: Nov 29"/);
+      expect(nav).toMatch(/data-week-move="-1" aria-label="The week before: Nov 16"/);
+      expect(nav).toMatch(/data-week-move="1" aria-label="The week after: Nov 30"/);
       expect(nav).toContain('data-week-title=""');
     } finally {
       setSystemTime();
@@ -387,8 +390,8 @@ describe('carries: each block its faces, each day its weather and its dinner (IS
     expect(thu).not.toContain('wall-dwx');
     expect(thu).not.toContain('data-dinner');
     // A day gone by says so in words instead of a forecast.
-    const sun = html.slice(html.indexOf('data-week-head="2026-11-22"'), html.indexOf('data-week-head="2026-11-23"'));
-    expect(sun).toContain('<em>gone by</em>');
+    const mon = html.slice(html.indexOf('data-week-head="2026-11-23"'), html.indexOf('data-week-head="2026-11-24"'));
+    expect(mon).toContain('<em>gone by</em>');
     const none = withFaces(createElement(WallWeek, { panel: panel(false), now: NOW, visible: true }));
     expect(none).not.toContain('wall-dwx');
     expect(none).not.toContain('data-dinner');
@@ -662,19 +665,21 @@ describe('the lane is on, and its page is the wall\'s own', () => {
       const { createRoot } = await import('react-dom/client');
       const { act } = await import('react');
       const ten = Array.from({ length: 3 }, (_, i) => allDay('2026-11-25', '2026-11-27', `Extra ${i + 1}`));
-      const weekData = week([longEvent, shortMulti, ...ten], { kept: { from: '2026-11-25', to: '2027-01-23' } });
+      const weekData = week([longEvent, shortMulti, ...ten], { from: '2026-11-23', to: '2026-11-29', kept: { from: '2026-11-25', to: '2027-01-23' } });
       globalThis.fetch = (async () => new Response(JSON.stringify(weekData), { status: 200, headers: { 'content-type': 'application/json' } })) as unknown as typeof fetch;
       const root = createRoot(dom.container as unknown as HTMLElement);
       await act(async () => {
         root.render(withFacesElement(createElement(WallWeek, { panel: { today: '', blocks: {} } as unknown as WallPanel, now: NOW, visible: false })));
       });
       await act(async () => { await Promise.resolve(); await Promise.resolve(); });
-      const longBar = dom.container.querySelector(`[data-week-bar-event="${longEvent.id}"]`)!;
-      expect(longBar.textContent).toContain('18–27 Nov');
-      const shortBar = dom.container.querySelector(`[data-week-bar-event="${shortMulti.id}"]`)!;
-      expect(shortBar.textContent).not.toContain('Fri–Tue');
-      expect(dom.container.querySelector('[data-week-band-more="2026-11-25"]')?.textContent).toBe('+2 more');
-      expect(dom.container.querySelector('[data-week-head="2026-11-22"]')?.getAttribute('aria-label')).toContain('not kept on the wall');
+      // The Peters' build: all-day things are notes in the strip under each day, not bars across the top.
+      const notes25 = dom.container.querySelector('[data-week-notes="2026-11-25"]')!;
+      const longNote = notes25.querySelector(`[data-week-note="${longEvent.id}"]`)!;
+      expect(longNote.textContent).toContain('18–27 Nov');
+      const shortNote = notes25.querySelector(`[data-week-note="${shortMulti.id}"]`)!;
+      expect(shortNote.textContent).not.toContain('Fri–Tue');
+      expect(notes25.querySelector('.wall-week-notes-more')?.textContent).toBe('+1 more');
+      expect(dom.container.querySelector('[data-week-head="2026-11-23"]')?.getAttribute('aria-label')).toContain('not kept on the wall');
       await act(async () => { root.unmount(); });
     } finally {
       globalThis.fetch = realFetch;

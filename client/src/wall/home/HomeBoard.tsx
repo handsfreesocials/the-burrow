@@ -3,6 +3,15 @@ import type { WallDoor, WallPanel } from '../contract.ts';
 import { usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
 import { WallHeader } from './WallHeader.tsx';
 import { TodayCard } from './TodayCard.tsx';
+import type { HubDayTodo, HubPanelBlock } from '../../api.ts';
+import { wallToday } from '../views/month.ts';
+
+/** Today's to-dos from the Family Hub, for the Today card. */
+function todayTodos(hub: HubPanelBlock | undefined, now: Date): HubDayTodo[] {
+  if (!hub || !hub.configured) return [];
+  const today = wallToday(now.getTime());
+  return (hub.todos ?? []).filter((todo) => todo.day === today);
+}
 import { MusicCard } from './MusicCard.tsx';
 import { TasksCard } from './TasksCard.tsx';
 import { PhotoCard } from './PhotoCard.tsx';
@@ -66,7 +75,7 @@ export function HomeBoard({
     <WallPlacesShown.Provider value={shown}>
     <div className="wall-home" inert={under}>
       <WallHeader now={now} lost={lost} weather={blocks?.map?.weather} places={shown} houseName={panel?.branding?.houseName} />
-      <TodayCard calendar={blocks?.calendar} now={now} />
+      <TodayCard calendar={blocks?.calendar} now={now} todos={todayTodos(blocks?.hub, now)} />
       {shown.includes('dinner') ? <div className="wall-place" data-place="dinner"><DinnerLine dinner={blocks?.grocery?.dinner} day={day} /></div> : null}
       <MusicCard map={blocks?.map} busy={music.busy} problem={music.problem} onMedia={music.onMedia} />
       <TasksCard board={blocks?.tasks} onRing={onRing} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} />
