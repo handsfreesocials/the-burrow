@@ -33,6 +33,17 @@ import { isWallId, wallSourceUrl } from './ids.ts';
 export const WALL_SCOPE = WRITE_SCOPES[1]!;
 /** Roles that can write and cannot manage sharing (Google's ACL page). `owner` is refused. */
 export const WALL_ROLES: readonly string[] = ['writerWithoutPrivateAccess', 'writer'];
+
+/**
+ * The Peters' build (2026-12-14): BURROW_CAL_WALL_OWN_CALENDAR=1 lets the wall
+ * write as the family calendar's OWN account (a shared family Google account),
+ * so no second account is needed. Only then is the calendar id allowed to be
+ * the wall account's address, and the role `owner` accepted, and only on that
+ * calendar. The writer still sends nothing but the wall's own events to it.
+ */
+export function ownCalendarMode(): boolean {
+  return process.env.BURROW_CAL_WALL_OWN_CALENDAR?.trim() === '1';
+}
 export const WRITER_TIMEOUT_MS = 6_000;
 let timeoutMs = WRITER_TIMEOUT_MS;
 
@@ -88,7 +99,7 @@ export function wallDestination(db: DB): Destination {
   const family = config.familyCalendarId;
   if (!family) throw new WallRefusal('refused', 'BURROW_CAL_FAMILY_CALENDAR_ID is not set', true);
   if (same(family, 'primary')) throw new WallRefusal('refused', 'the family calendar must be named by its id, never "primary"', true);
-  if (config.account && same(family, config.account)) {
+  if (config.account && same(family, config.account) && !ownCalendarMode()) {
     throw new WallRefusal('refused', "the family calendar id names the wall account's own calendar", true);
   }
   const work = resolvedWorkId(db);
@@ -191,6 +202,8 @@ async function proveAccess(db: DB, token: string): Promise<string> {
   if (reply.status === 200) {
     const role = reply.body.accessRole;
     if (typeof role === 'string' && WALL_ROLES.includes(role)) return role;
+    const config = wallConfig();
+    if (role === 'owner' && ownCalendarMode() && config.account && config.familyCalendarId && same(config.familyCalendarId, config.account)) return role;
     throw new WallRefusal('refused', `the wall account's role on the family calendar is ${typeof role === 'string' ? role : 'unknown'}; share it with "Make changes", never "Make changes and manage sharing"`);
   }
   if (busy(reply.status, reply.body)) throw new WallRefusal('busy', 'Google is busy; try again in a minute');

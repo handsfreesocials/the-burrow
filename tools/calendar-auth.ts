@@ -63,6 +63,8 @@ export type Args = {
    */
   mode?: 'wall';
   calendar?: string;
+  /** `--own-calendar`: the wall signs in as the calendar's own account, so `owner` is accepted (BURROW_CAL_WALL_OWN_CALENDAR=1 on the server). */
+  ownCalendar?: boolean;
   /** Which settings the client came from, by name only; never a value. */
   clientFrom?: string;
 };
@@ -212,7 +214,7 @@ export function parseArgs(argv: string[], env: Record<string, string | undefined
     const idFrom = flag('client-id') ? 'the --client-id flag' : fromEnv!.names[0];
     const secretFrom = flag('client-secret') ? 'the --client-secret flag' : fromEnv!.names[1];
     const clientFrom = flag('client-id') && flag('client-secret') ? 'the --client-id and --client-secret flags' : `${idFrom} and ${secretFrom}`;
-    return { clientId, clientSecret, port, allowPipe, mode: 'wall', calendar: calendar.trim(), clientFrom };
+    return { clientId, clientSecret, port, allowPipe, mode: 'wall', calendar: calendar.trim(), clientFrom, ownCalendar: argv.includes('--own-calendar') };
   }
   if (!clientId || !clientSecret) {
     throw new Error(
@@ -417,7 +419,8 @@ async function finishWall(args: Args, io: MintIo, body: unknown): Promise<void> 
     const proof = await io.fetch(accessProofUrl(args.calendar!), { headers: { authorization: `Bearer ${minted.accessToken}` } });
     const answer = (await proof.json().catch(() => ({}))) as { accessRole?: unknown };
     role = proof.ok ? answer.accessRole : undefined;
-    if (typeof role !== 'string' || !WALL_ROLES.includes(role)) {
+    const ownOk = args.ownCalendar === true && role === 'owner';
+    if (!ownOk && (typeof role !== 'string' || !WALL_ROLES.includes(role))) {
       throw new Error(proof.ok
         ? `the account's role on that calendar is ${typeof role === 'string' ? role : 'unknown'}; share it with "Make changes (see private events as free/busy)", never one that manages sharing`
         : `Google refused this account on that calendar (${proof.status}); check the share and the calendar id`);
@@ -427,7 +430,7 @@ async function finishWall(args: Args, io: MintIo, body: unknown): Promise<void> 
   }
   io.print('\n──────────────────────────────────────────────────────────────');
   io.print(`  granted scope  ${minted.scope}`);
-  io.print(`  role           ${role}${role === 'writer' ? '  (works; "writerWithoutPrivateAccess" is the narrower share)' : ''}`);
+  io.print(`  role           ${role}${role === 'writer' ? '  (works; "writerWithoutPrivateAccess" is the narrower share)' : role === 'owner' ? '  (the calendar\'s own account: set BURROW_CAL_WALL_OWN_CALENDAR=1 and BURROW_CAL_WALL_ACCOUNT to this address on the server)' : ''}`);
   io.print(`  refresh token  ${minted.refreshToken}`);
   io.print('──────────────────────────────────────────────────────────────\n');
   io.print(

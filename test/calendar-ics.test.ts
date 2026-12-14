@@ -100,3 +100,26 @@ describe('a family feed set to an iCal address syncs into the mirror', () => {
     }
   });
 });
+
+describe('the wall may write as the shared family account, only when told to', () => {
+  test('without the switch, the calendar named by the wall account is refused; with it, allowed', async () => {
+    const { wallDestination, ownCalendarMode, WallRefusal } = await import('../server/modules/calendar/write/writer.ts');
+    const saved = { ...process.env };
+    try {
+      for (const k of Object.keys(process.env)) if (k.startsWith('BURROW_CAL_')) delete process.env[k];
+      Object.assign(process.env, {
+        BURROW_CAL_CLIENT_ID: 'id', BURROW_CAL_CLIENT_SECRET: 'secret',
+        BURROW_CAL_WALL_REFRESH_TOKEN: 'r', BURROW_CAL_WALL_ACCOUNT: 'peters.family@gmail.com',
+        BURROW_CAL_FAMILY_CALENDAR_ID: 'peters.family@gmail.com',
+      });
+      const fakeDb = {} as never;
+      expect(ownCalendarMode()).toBe(false);
+      expect(() => wallDestination(fakeDb)).toThrow(WallRefusal);
+      process.env.BURROW_CAL_WALL_OWN_CALENDAR = '1';
+      expect(ownCalendarMode()).toBe(true);
+      expect(() => wallDestination(fakeDb)).not.toThrow(/own calendar/);
+    } finally {
+      process.env = saved;
+    }
+  });
+});
