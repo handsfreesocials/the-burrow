@@ -55,7 +55,7 @@ export function NoteSlip({ note, onOpen, board: given, kit }: NoteSlipProps) {
       onClick={onOpen}
     >
       <span className="wall-note-slip-pin" aria-hidden="true" />
-      <span className="wall-note-slip-label">THE NOTE</span>
+      <span className="wall-note-slip-label">Note</span>
       {has ? (
         <span className="wall-note-slip-sheet"><NoteSheet strokes={strokes} className="wall-note-slip-ink" /></span>
       ) : (

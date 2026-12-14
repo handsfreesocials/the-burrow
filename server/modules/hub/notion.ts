@@ -113,7 +113,7 @@ async function call(cfg: HubConfig, path: string, method: string, body: unknown,
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`notion ${res.status}`);
+  if (!res.ok) throw new Error(`notion ${res.status}`, { cause: res.status });
   return res.json();
 }
 
@@ -157,16 +157,33 @@ export function addShopping(cfg: HubConfig, item: string, fetcher: Fetch = fetch
 
 // ---------------------------------------------------------------- the copy held in memory
 
-type Held = { view: Pick<HubView, 'inbox' | 'shopping'> | null; triedAt: number | null; ok: boolean; reading?: Promise<void> };
-export const held: Held = { view: null, triedAt: null, ok: false };
+type Held = { view: Pick<HubView, 'inbox' | 'shopping'> | null; triedAt: number | null; ok: boolean; problem: string | null; reading?: Promise<void> };
+export const held: Held = { view: null, triedAt: null, ok: false, problem: null };
+
+/** A plain reason for a failed read, for the wall and the Pi's log. */
+export function readProblem(err: unknown): string {
+  const status = err instanceof Error && typeof err.cause === 'number' ? err.cause : null;
+  if (status === 401) return 'Notion refused the key. Check BURROW_NOTION_TOKEN.';
+  if (status === 404) return 'Notion cannot see the lists. Add the connection to the Family Hub page.';
+  if (status === 400) return 'Notion did not recognise the lists. Check the database ids.';
+  return 'Notion is not answering right now.';
+}
 
 /** Read both lists once now; one read at a time; a failure keeps what was held. Never throws. */
 export function refreshHub(cfg: HubConfig, at: () => number = Date.now, fetcher: Fetch = fetch): Promise<void> {
   if (held.reading) return held.reading;
   held.triedAt = at();
   held.reading = readHub(cfg, fetcher)
-    .then((view) => { held.view = view; held.ok = true; })
-    .catch(() => { held.ok = false; })
+    .then((view) => {
+      if (held.problem) console.log('Family Hub: reading Notion again');
+      held.view = view; held.ok = true; held.problem = null;
+    })
+    .catch((err) => {
+      const problem = readProblem(err);
+      // Logged once per new problem, so a minute-by-minute retry does not fill the log.
+      if (problem !== held.problem) console.warn(`Family Hub: ${problem} (${err instanceof Error ? err.message : 'no answer'})`);
+      held.ok = false; held.problem = problem;
+    })
     .finally(() => { held.reading = undefined; });
   return held.reading;
 }

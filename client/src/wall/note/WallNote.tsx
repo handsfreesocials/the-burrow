@@ -250,8 +250,8 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
         <div className="wall-note-name">
           <span className="wall-note-name-mark" aria-hidden="true"><KitPicture place="mark" name="note" on="ground" size={64} kit={kit} /></span>
           <div>
-            <h1>THE NOTE</h1>
-            <p>THE FAMILY&rsquo;S OWN · IT STAYS UNTIL IT IS CLEARED</p>
+            <h1>Note</h1>
+            <p>Stays until someone clears it</p>
           </div>
         </div>
         <button type="button" className="wall-note-act" data-note-undo="" disabled={!undo.can} onClick={() => board.undo()}>

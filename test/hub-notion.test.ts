@@ -28,3 +28,30 @@ describe('the Family Hub reads Notion', () => {
     expect(pageId('BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBB1')).toBe('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1');
   });
 });
+
+describe('a failed Notion read says why', () => {
+  const cfg = { token: 't', inboxDb: 'a'.repeat(32), shoppingDb: 'b'.repeat(32) };
+  const answering = (status: number) => (async () => new Response('{}', { status })) as unknown as typeof fetch;
+
+  test('a refused key, an unshared page and a dead line each get their own reason', async () => {
+    const { refreshHub, held } = await import('../server/modules/hub/notion.ts');
+    const quiet = console.warn; console.warn = () => {};
+    try {
+      for (const [status, words] of [[401, 'refused the key'], [404, 'Add the connection'], [503, 'not answering']] as const) {
+        held.view = null; held.triedAt = null; held.ok = false; held.problem = null;
+        await refreshHub(cfg, () => 0, answering(status));
+        expect(held.ok).toBe(false);
+        expect(String(held.problem)).toContain(words);
+      }
+    } finally { console.warn = quiet; }
+  });
+
+  test('a good read clears the reason', async () => {
+    const { refreshHub, held } = await import('../server/modules/hub/notion.ts');
+    held.problem = 'Notion is not answering right now.';
+    const ok = (async () => new Response(JSON.stringify({ results: [] }), { status: 200 })) as unknown as typeof fetch;
+    await refreshHub(cfg, () => 0, ok);
+    expect(held.ok).toBe(true);
+    expect(held.problem).toBeNull();
+  });
+});

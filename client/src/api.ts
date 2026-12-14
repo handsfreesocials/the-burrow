@@ -793,7 +793,7 @@ export type HubInboxItem = { id: string; item: string; type: 'Calendar' | 'Shopp
 export type HubShoppingItem = { id: string; item: string; aisle: string | null };
 export type HubPanelBlock =
   | { configured: false }
-  | { configured: true; live: boolean; inbox: HubInboxItem[]; shopping: HubShoppingItem[] };
+  | { configured: true; live: boolean; problem?: string | null; inbox: HubInboxItem[]; shopping: HubShoppingItem[] };
 export type TrainingMeal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 export type TrainingTrackerSet = {
   id: string;

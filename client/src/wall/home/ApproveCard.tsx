@@ -27,6 +27,19 @@ export function ApproveCard({ block }: { block: HubPanelBlock | undefined }) {
     );
   }
 
+  // Not read yet, or failing with nothing held: say so, never "empty".
+  if (!block.live) {
+    return (
+      <section className="wall-card wall-approve" data-wall-card="approve" aria-label="To approve">
+        <h2 className="wall-label">To approve</h2>
+        <div className="wall-approve-empty">
+          <b>{block.problem ? 'Can’t read Notion' : 'Reading Notion…'}</b>
+          {block.problem ? <span>{block.problem}</span> : null}
+        </div>
+      </section>
+    );
+  }
+
   const inbox = block.inbox.filter((i) => !gone.has(i.id));
   const shopping = block.shopping.filter((i) => !gone.has(i.id));
 
@@ -62,7 +75,7 @@ export function ApproveCard({ block }: { block: HubPanelBlock | undefined }) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.5 11h11L21 7H6.5" /><circle cx="9" cy="19.5" r="1.5" /><circle cx="17" cy="19.5" r="1.5" /></svg>
           <span>{shopping.length ? `Shopping · ${shopping.length} to get` : 'Shopping list is empty'}</span>
         </button>
-        {problem ? <p className="wall-approve-problem" role="alert">{problem}</p> : null}
+        {problem || block.problem ? <p className="wall-approve-problem" role="alert">{problem || `Out of date: ${block.problem}`}</p> : null}
       </section>
       {sheet ? (
         <HubSheet

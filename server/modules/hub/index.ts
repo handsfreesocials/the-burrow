@@ -32,12 +32,12 @@ import {
 const PANEL_ACTOR = { kind: 'agent', id: 'panel', name: 'Kitchen panel', scopes: [] } as const satisfies Actor;
 
 /** The wall block: `configured: false` until the .env names Notion, so the card can say so. */
-export function hubPanel(at: number = Date.now()): (HubView & { configured: true }) | { configured: false } {
+export function hubPanel(at: number = Date.now()): (HubView & { configured: true; problem: string | null }) | { configured: false } {
   const cfg = hubConfig();
   if (!cfg) return { configured: false };
   if (hubDue(at)) void refreshHub(cfg, () => at);
   const view = held.view;
-  return { configured: true, live: view !== null, inbox: view?.inbox ?? [], shopping: view?.shopping ?? [] };
+  return { configured: true, live: view !== null, problem: held.ok ? null : held.problem, inbox: view?.inbox ?? [], shopping: view?.shopping ?? [] };
 }
 
 const ROUTE = /^\/(inbox|shopping)\/([0-9a-fA-F-]{32,36})\/(add|dismiss|tick)$/;
