@@ -152,3 +152,17 @@
 /* the big board's timers, fitted over the small stage: only its cards take touches */
 .app.panel.wall.wall-overlay { background: none; background-color: transparent; pointer-events: none; z-index: 60; }
 .app.panel.wall.wall-overlay > * > * { pointer-events: auto; }
+
+/* the timer: the big header's own control, sized for the small head; its sheet fitted to the small stage */
+.cw-timer { flex: none; }
+.cw-timer .wall-ts-button { height: 64px; min-width: 64px; padding: 0 16px; gap: 8px; border-radius: 16px; background-color: var(--surface); box-shadow: 0 0 0 2px var(--line); font-size: 22px; }
+.cw-timer .wall-ts-button .wall-kit-picture { width: 34px; height: 34px; }
+.wall-compact .wall-ts-sheet { left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.56); transform-origin: center; }
+
+/* music: the home board's own card, over the small stage, and its lists sheet fitted to it */
+.cw-music { position: absolute; inset: 0; z-index: 40; }
+.cw-music .wall-music { position: absolute; z-index: 41; left: 162px; top: 110px; width: 700px; height: 260px; }
+.cw-music-close { position: absolute; z-index: 41; left: 50%; top: 392px; transform: translateX(-50%); }
+.wall-compact .wall-music-sheet { overflow: visible; }
+.wall-compact .wall-music-sheet-card, .wall-compact .wall-music-ask-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.58); }
+.cw-timer .wall-ts-button > b { font-size: 22px; letter-spacing: normal; }

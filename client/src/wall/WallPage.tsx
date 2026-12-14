@@ -54,9 +54,21 @@ function writeReloadedFor(attempt: string): void {
   try { window.sessionStorage.setItem(RELOADED_FOR, JSON.stringify(note)); } catch { /* storage refused: the reload still goes */ }
 }
 
+/**
+ * The window's size, as the wall should fit it. Some tablet browsers report 0
+ * for a moment while their bars settle, so the document's own size stands in.
+ */
+export function wallWindow(): { w: number; h: number } {
+  const doc = document.documentElement;
+  const w = window.innerWidth || doc.clientWidth || window.screen?.width || WALL_W;
+  const h = window.innerHeight || doc.clientHeight || window.screen?.height || WALL_H;
+  return { w, h };
+}
+
 /** The stage's scale: the 1920 by 1080 board fitted to the window from its centre, as the mockup's #stage is. */
 function stageScale(): number {
-  return Math.min(window.innerWidth / WALL_W, window.innerHeight / WALL_H) || 1;
+  const { w, h } = wallWindow();
+  return Math.min(w / WALL_W, h / WALL_H) || 1;
 }
 
 /**
@@ -70,6 +82,10 @@ function useWallDocument() {
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.add('wall-doc');
+    // The Peters' build: the wall is never zoomed, so a tablet browser cannot keep a zoom it remembered (Silk does).
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    const before = meta?.getAttribute('content') ?? null;
+    meta?.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
     const stop = (event: Event) => event.preventDefault();
     const pinch = (event: WheelEvent) => { if (event.ctrlKey) event.preventDefault(); };
     const twoFinger = (event: TouchEvent) => { if (event.touches.length > 1) event.preventDefault(); };
@@ -78,6 +94,7 @@ function useWallDocument() {
     document.addEventListener('wheel', pinch, { passive: false });
     document.addEventListener('touchmove', twoFinger, { passive: false });
     return () => {
+      if (meta && before !== null) meta.setAttribute('content', before);
       root.classList.remove('wall-doc');
       for (const [name, handler] of blocked) document.removeEventListener(name, handler);
       document.removeEventListener('wheel', pinch);
@@ -258,10 +275,19 @@ function WallStage() {
 
   useWallDocument();
   useLayoutEffect(() => {
-    const fit = () => { setScale(stageScale()); setSmallScale(compactScale(window.innerWidth, window.innerHeight)); };
+    const fit = () => { const { w, h } = wallWindow(); setScale(stageScale()); setSmallScale(compactScale(w, h)); };
     fit();
+    // Fit again once a tablet browser's bars have settled, and whenever the screen turns.
+    const later = [window.setTimeout(fit, 400), window.setTimeout(fit, 1500)];
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    return () => {
+      for (const id of later) window.clearTimeout(id);
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('orientationchange', fit);
+      window.visualViewport?.removeEventListener('resize', fit);
+    };
   }, []);
 
   useEffect(() => {
@@ -333,7 +359,7 @@ function WallStage() {
       <WallHoldContext.Provider value={hold}>
       <WallFacesProvider people={panel?.blocks.pensieve?.people}>
         <SmallWall panel={panel} view={view === 'home' ? 'home' : 'week'} now={now} season={season.name} scale={smallScale} bigScale={scale}
-          onDoor={(door: WallDoor) => setView(door)} onNote={() => setView('note')} onHome={() => setView('home')} onMonth={() => setFullDay(true)} />
+          onDoor={(door: WallDoor) => setView(door)} onNote={() => setView('note')} onHome={() => setView('home')} onMonth={() => setFullDay(true)} music={music} />
       </WallFacesProvider>
       </WallHoldContext.Provider>
     );

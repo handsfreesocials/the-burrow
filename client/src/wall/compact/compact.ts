@@ -49,13 +49,21 @@ export function useCompactLayout(): boolean {
   const decide = () => {
     if (typeof window === 'undefined') return false;
     const choice = chosen();
-    return choice ? choice === 'compact' : isSmallScreen(window.innerWidth, window.innerHeight);
+    const w = window.innerWidth || document.documentElement.clientWidth || window.screen?.width || 0;
+    const h = window.innerHeight || document.documentElement.clientHeight || window.screen?.height || 0;
+    return choice ? choice === 'compact' : (w > 0 && h > 0 ? isSmallScreen(w, h) : false);
   };
   const [compact, setCompact] = useState(decide);
   useEffect(() => {
     const fit = () => setCompact(decide());
+    const later = [window.setTimeout(fit, 400), window.setTimeout(fit, 1500)];
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
+    return () => {
+      for (const id of later) window.clearTimeout(id);
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('orientationchange', fit);
+    };
   }, []);
   return compact;
 }

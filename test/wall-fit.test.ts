@@ -83,7 +83,9 @@ describe('C30 the kitchen wall fits its 1200×1920 screen whatever the day holds
     expect(panel).toContain('return <WallPage />;');
     expect(panel).not.toContain('applyWallFit');
     expect(shell).not.toContain('applyWallFit');
-    expect(shell).toContain('Math.min(window.innerWidth / WALL_W, window.innerHeight / WALL_H)');
+    // The Peters' build: the window's size comes through wallWindow(), which stands in for a 0 a tablet browser reports while its bars settle.
+    expect(shell).toContain('return Math.min(w / WALL_W, h / WALL_H) || 1;');
+    expect(shell).toContain('const w = window.innerWidth || doc.clientWidth');
     expect(source('client/src/wall/contract.ts')).toContain('export const WALL_W = 1920;');
     expect(source('client/src/wall/contract.ts')).toContain('export const WALL_H = 1080;');
     expect(source('client/src/wall/views/WallFit.tsx')).toContain("import { fitZoom } from '../../wall-fit.ts';");

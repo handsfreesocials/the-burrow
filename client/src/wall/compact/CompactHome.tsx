@@ -8,6 +8,8 @@ import { useTodoTicks } from '../views/week/DayNotes.tsx';
 import { HeaderWeather } from '../weather/HeaderWeather.tsx';
 import { WeatherSheet } from '../weather/WeatherSheet.tsx';
 import { ApproveCard } from '../home/ApproveCard.tsx';
+import { MusicCard } from '../home/MusicCard.tsx';
+import { TimerControl } from '../timer-start/TimerControl.tsx';
 import { dinnerOn } from '../dinner/dinner.ts';
 import './wall-compact.css';
 
@@ -25,16 +27,20 @@ const TODAY_ROOM = 290;
 const TODO_ROOM = 372;
 const TODO_SIZES = { row: 57, head: 34, more: 34 };
 
-export function CompactHome({ panel, now, onDoor, onNote }: {
+export type CompactMusic = { busy: boolean; problem: string; onMedia: (entityId: string, action: 'play' | 'pause') => void };
+
+export function CompactHome({ panel, now, onDoor, onNote, music }: {
   panel: WallPanel | null;
   now: Date;
   onDoor: (door: WallDoor) => void;
   onNote: () => void;
+  /** The home board's music commands, so the Music door plays here and never opens the house map. */
+  music?: CompactMusic;
 }) {
   const blocks = panel?.blocks;
   const clock = houseClock(now);
   const day = houseDay(now);
-  const [sheet, setSheet] = useState<'weather' | 'approve' | null>(null);
+  const [sheet, setSheet] = useState<'weather' | 'approve' | 'music' | null>(null);
   const ticks = useTodoTicks();
   const hub: HubPanelBlock | undefined = blocks?.hub;
   const todos = hub?.configured ? hub.todos ?? [] : [];
@@ -53,10 +59,7 @@ export function CompactHome({ panel, now, onDoor, onNote }: {
             <HeaderWeather weather={weather} now={now} />
           </button>
         ) : null}
-        <button type="button" className="cw-chip" data-cw-timer="" onClick={() => onDoor('house')}>
-          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="15" /><path d="M24 27V18M19 6h10M24 6v6" /></svg>
-          Timer
-        </button>
+        <div className="cw-timer" data-cw-timer=""><TimerControl /></div>
         <div className="cw-clock">{clock.time}<span>{clock.half}</span><small>{clock.date}</small></div>
       </header>
 
@@ -111,7 +114,7 @@ export function CompactHome({ panel, now, onDoor, onNote }: {
         <button type="button" className="cw-door is-lemon" data-cw-door="family" onClick={() => onDoor('family')}>
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 40S7 30 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-17 22-17 22z" /></svg>Chores
         </button>
-        <button type="button" className="cw-door is-lav" data-cw-door="house" onClick={() => onDoor('house')}>
+        <button type="button" className="cw-door is-lav" data-cw-door="music" onClick={() => setSheet('music')}>
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 36V10l20-4v26" /><circle cx="13" cy="36" r="5" /><circle cx="33" cy="32" r="5" /></svg>Music
         </button>
         <button type="button" className="cw-door is-rose" data-cw-door="approve" onClick={() => setSheet('approve')}>
@@ -124,6 +127,13 @@ export function CompactHome({ panel, now, onDoor, onNote }: {
       </nav>
 
       {sheet === 'weather' ? <WeatherSheet weather={weather} now={now} onClose={() => setSheet(null)} labelPx={96} /> : null}
+      {sheet === 'music' ? (
+        <div className="cw-music" data-cw-music="">
+          <button type="button" className="wall-wxs-scrim" aria-label="Close the music" tabIndex={-1} onClick={() => setSheet(null)} />
+          <MusicCard map={blocks?.map} busy={music?.busy ?? false} problem={music?.problem ?? ''} onMedia={music?.onMedia ?? (() => {})} />
+          <button type="button" className="cw-close cw-music-close" data-cw-close="" onClick={() => setSheet(null)}>Close</button>
+        </div>
+      ) : null}
       {sheet === 'approve' ? (
         <>
           <button type="button" className="wall-wxs-scrim" aria-label="Close" tabIndex={-1} onClick={() => setSheet(null)} />

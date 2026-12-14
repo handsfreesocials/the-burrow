@@ -142,6 +142,9 @@
   --map-ink-fine: #6a4528;                 /* furniture and fine detail; decoration, never text */
 }
 
+/* The Peters' build: always light, whatever the device's dark mode (index.html says the same). */
+:root { color-scheme: only light; }
+
 /* ---------------- BASE ---------------- */
 :root[data-theme="base"],
 :root:not([data-theme]) {
