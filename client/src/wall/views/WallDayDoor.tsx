@@ -44,8 +44,9 @@ export function wallDayMonth(paged: MonthCursor | null, now: number): MonthCurso
   return paged ?? thisMonthCursor(now);
 }
 
-export function WallDayDoor({ panel, onHome, onMemories }: { panel: WallPanel; onHome: () => void; onMemories?: (src: string) => void }) {
-  const [page, setPage] = useState<WallDayPage>('month');
+export function WallDayDoor({ panel, onHome, onMemories, startOn }: { panel: WallPanel; onHome: () => void; onMemories?: (src: string) => void; startOn?: WallDayPage }) {
+  // The Peters' build: the Calendar opens on the week, as their paper one did.
+  const [page, setPage] = useState<WallDayPage>(startOn ?? (WEEK_READY ? 'week' : 'month'));
   const [now, setNow] = useState(() => Date.now());
   // What is over today, and the turn of the house day the moment it comes (month.ts).
   useEffect(() => startMonthClock({

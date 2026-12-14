@@ -55,6 +55,7 @@ import {
 import { WallDaySheet, WallMonth } from '../client/src/wall/views/WallMonth.tsx';
 import type { SheetLayout, SheetProbe } from '../client/src/wall/views/day-sheet.ts';
 import { windowStarts } from '../client/src/wall/views/fit-rows.ts';
+import { WallDayDoor } from '../client/src/wall/views/WallDayDoor.tsx';
 import { WallViewHost } from '../client/src/wall/views/WallViewHost.tsx';
 import { WALL_DAY_PAGES } from '../client/src/wall/views/WallDayDoor.tsx';
 import { PANEL_POLL_MS } from '../client/src/wall/home/reader.ts';
@@ -375,6 +376,8 @@ const PANEL_FOR_DAY = {
   },
 } as unknown as WallPanel;
 const dayDoor = () => renderToStaticMarkup(createElement(WallViewHost, { view: 'day', panel: PANEL_FOR_DAY, reload: async () => {}, onHome: () => {}, focusPerson: null }));
+/** The door turned to its Month page (the Peters' build opens it on the week). */
+const monthDoor = () => renderToStaticMarkup(createElement(WallDayDoor, { panel: PANEL_FOR_DAY, onHome: () => {}, startOn: 'month' }));
 
 describe('grid: a month of events in a Sunday-to-Saturday grid (ISC-102)', () => {
   test('grid: November 2026 is five whole weeks from Sun 1 Nov to Sat 5 Dec, every day of the month once', () => {
@@ -459,7 +462,7 @@ describe('move: the month before and after, and months outside the mirror (ISC-1
   });
 
   test('move: the month controls in the bar are real buttons, a finger wide, with the months named', () => {
-    const html = dayDoor();
+    const html = monthDoor();
     expect(html).toMatch(/<button type="button" class="wall-month-step" data-month-move="-1"[^>]*>.*?<span>[A-Z][a-z]{2}<\/span>/);
     expect(html).toContain('data-month-move="1"');
     expect(html).toContain('data-month-title=""');
@@ -1203,12 +1206,12 @@ describe('read: the page reads again on the wall\'s cadence and survives a faile
 });
 
 describe('door: THE DAY opens on Month with Today one tap away (Alex, 2026-11-21)', () => {
-  test('door: Month shows first, Today is a page button saying "tap to show", and Today\'s panes are still on the door', () => {
+  test('door: Week shows first (the Peters\' build), Today is a page button saying "tap to show", and Today\'s panes are still on the door', () => {
     expect(WALL_DAY_PAGES.map((p) => p.id)).toEqual(['today', 'month']);
     const html = dayDoor();
-    expect(html).toMatch(/aria-pressed="true"[^>]*data-wall-page="month"[^>]*><span>Month<\/span><small>showing<\/small>/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*data-wall-page="week"[^>]*><span>Week<\/span><small>showing<\/small>/);
     expect(html).toMatch(/aria-pressed="false"[^>]*data-wall-page="today"[^>]*><span>Today<\/span><small>tap to show<\/small>/);
-    expect(html).toMatch(/<div class="wall-view-body wall-month-body"><div class="wall-month"/);
+    expect(html).toMatch(/<div class="wall-view-body wall-month-body" hidden=""><div class="wall-month"/);
     expect(html).toMatch(/<div class="wall-view-body" hidden=""><div class="wall-day">/);
     expect(html.match(/data-wall-home=""/g) ?? []).toHaveLength(1);
     // The month lives inside the day view, so the shell's idle return and Zone Mode's hold govern it.
