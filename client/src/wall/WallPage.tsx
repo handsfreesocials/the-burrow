@@ -26,6 +26,8 @@ import { FrontPage, READY as FRONT_PAGE_READY } from './front/FrontPage.tsx';
 import { WallFacesProvider } from './people/faces.tsx';
 import { wallPlacesOn, wallPlacesToday } from './home/places.ts';
 import { VoiceUndoLayer } from './views/add-event/VoiceUndo.tsx';
+import { compactScale, useCompactLayout } from './compact/compact.ts';
+import { SmallWall } from './compact/SmallWall.tsx';
 import './wall.css';
 import './wall-clean.css';
 
@@ -179,6 +181,10 @@ function WallStage() {
   const [houseAnswer, setHouseAnswer] = useState<WallViewHostProps['houseAnswer']>(null);
   const [moments] = useState(createAnswerOrder);
   const [scale, setScale] = useState(1);
+  // The Peters' build: a 7 or 8 inch tablet gets the small-screen home board and three-day week (compact/).
+  const compact = useCompactLayout();
+  const [smallScale, setSmallScale] = useState(1);
+  const [fullDay, setFullDay] = useState(false);
   const lastTouch = useRef(Date.now());
   // What the stage shows as last set, written by setView and by the viewer's
   // open and close themselves, so a check made before React's next render (the
@@ -252,7 +258,7 @@ function WallStage() {
 
   useWallDocument();
   useLayoutEffect(() => {
-    const fit = () => setScale(stageScale());
+    const fit = () => { setScale(stageScale()); setSmallScale(compactScale(window.innerWidth, window.innerHeight)); };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -320,6 +326,19 @@ function WallStage() {
   const placesOn = wallPlacesToday(wallPlacesOn(), panel?.blocks.grocery?.dinner, houseDay(now), panel?.blocks.map?.weather, now, panel?.blocks.pensieve?.people, panel?.blocks.calendar?.countdowns);
   const music = useMemo(() => ({ busy: musicBusy, problem: musicProblem, onMedia: (id: string, action: 'play' | 'pause') => { void onMedia(id, action); } }), [musicBusy, musicProblem, onMedia]);
 
+  useEffect(() => { if (view !== 'day') setFullDay(false); }, [view]);
+  const smallPage = compact && !memories && (view === 'home' || (view === 'day' && !fullDay));
+  if (smallPage) {
+    return (
+      <WallHoldContext.Provider value={hold}>
+      <WallFacesProvider people={panel?.blocks.pensieve?.people}>
+        <SmallWall panel={panel} view={view === 'home' ? 'home' : 'week'} now={now} season={season.name} scale={smallScale} bigScale={scale}
+          onDoor={(door: WallDoor) => setView(door)} onNote={() => setView('note')} onHome={() => setView('home')} onMonth={() => setFullDay(true)} />
+      </WallFacesProvider>
+      </WallHoldContext.Provider>
+    );
+  }
+
   return (
       <WallHoldContext.Provider value={hold}>
       <WallFacesProvider people={panel?.blocks.pensieve?.people}>
@@ -350,7 +369,7 @@ function WallStage() {
             />
           )
           : (
-            <WallViewHost view={view} panel={panel} panelAsked={board?.asked ?? 0} reload={reload}
+            <WallViewHost view={view} panel={panel} panelAsked={board?.asked ?? 0} reload={reload} dayStart={compact && fullDay ? 'month' : undefined}
               onHome={() => setView('home')}
               focusPerson={focusPerson}
               onMemories={openMemories}

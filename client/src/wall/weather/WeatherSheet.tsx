@@ -12,7 +12,7 @@ import './wall-weather.css';
  * of rain as a bar, and the wind with its gusts in mph. One line above says it
  * in words. Everything comes from the panel the wall already read.
  */
-export function WeatherSheet({ weather, now, onClose }: { weather: MapWeather | undefined; now: Date; onClose: () => void }) {
+export function WeatherSheet({ weather, now, onClose, labelPx = 150 }: { weather: MapWeather | undefined; now: Date; onClose: () => void; labelPx?: number }) {
   const hours = sheetHours(weather, now);
   const day = new Intl.DateTimeFormat('en-GB', { timeZone: houseTimeZone(), weekday: 'long', day: 'numeric', month: 'long' }).format(now);
   return (
@@ -31,7 +31,7 @@ export function WeatherSheet({ weather, now, onClose }: { weather: MapWeather | 
           </button>
         </div>
         {!hours.length ? <p className="wall-wxs-lead">The hour-by-hour forecast is not on the wall right now. It is read again every half hour.</p> : (
-          <div className="wall-wxs-grid" style={{ gridTemplateColumns: `150px repeat(${hours.length}, minmax(0, 1fr))` }}>
+          <div className="wall-wxs-grid" style={{ gridTemplateColumns: `${labelPx}px repeat(${hours.length}, minmax(0, 1fr))` }}>
             <div className="wall-wxs-lbl">Time</div>
             {hours.map((hour) => <div key={`t${hour.at}`} className={`wall-wxs-time${hour.now ? ' is-now' : ''}`}>{hour.now ? 'Now' : hour.label}</div>)}
             <div className="wall-wxs-lbl">Sky</div>

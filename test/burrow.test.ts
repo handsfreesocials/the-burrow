@@ -1917,7 +1917,7 @@ describe('containment', () => {
     const banned = /notion|supabase|learnworlds|curriculum|gradebook/i;
     // The Peters' build (2026-12-13): the Family Hub module, and the wall card and
     // client types that read it, talk to the family's own Notion by design.
-    const peters = (p: string) => p.includes('/modules/hub/') || p.endsWith('client/src/wall/home/ApproveCard.tsx') || p.endsWith('client/src/wall/home/TodoCard.tsx') || p.endsWith('client/src/api.ts');
+    const peters = (p: string) => p.includes('/modules/hub/') || p.endsWith('client/src/wall/home/ApproveCard.tsx') || p.endsWith('client/src/wall/home/TodoCard.tsx') || p.endsWith('client/src/wall/compact/CompactHome.tsx') || p.endsWith('client/src/api.ts');
     const hits = sources().filter((f) => !peters(f.p) && banned.test(f.body)).map((f) => f.p);
     expect(hits).toEqual([]);
   });

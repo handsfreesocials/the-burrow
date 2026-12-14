@@ -76,6 +76,8 @@ export function patFeedWanted(search: string): boolean {
 /** What the shell hands the view behind a door, or the note board. */
 export interface WallViewHostProps {
   view: WallDoor | 'note';
+  /** The Peters' build: the page the Calendar door opens on (the small screen's Month button asks for 'month'). */
+  dayStart?: 'week' | 'month';
   panel: WallPanel | null;
   /**
    * When the read that brought `panel` was asked, on the page's answer-order

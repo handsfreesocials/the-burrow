@@ -503,7 +503,7 @@ function WhoList({ faces, people }: { faces: EventFaces; people: readonly WallPe
  * The whole family is lit until someone is taken off; a tap takes them off or
  * puts them back, and the week's faces and person filter follow.
  */
-function WhoPicker({ faces, people, onPick }: { faces: EventFaces; people: readonly WallPerson[]; onPick: (who: string[]) => void }) {
+export function WhoPicker({ faces, people, onPick }: { faces: EventFaces; people: readonly WallPerson[]; onPick: (who: string[]) => void }) {
   const going = faces.kind === 'family' ? people.map((person) => person.id) : faces.ids;
   return (
     <div className="wall-week-who wall-week-whopick" role="group" aria-label="Who's going">

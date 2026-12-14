@@ -41,7 +41,11 @@ export function houseClock(now: Date, zone: string = houseTimeZone()): string {
 
 const ORDER: readonly TodoGroup[] = ['late', 'today', 'coming', 'any'];
 
-export function todoList(todos: readonly HubDayTodo[], today: string, clock: string, isDone: (todo: HubDayTodo) => boolean = (todo) => todo.done, budget = TODO_BUDGET): TodoList {
+/** The heights a card draws its rows, group heads and "+N more" line at. */
+export type TodoSizes = { row: number; head: number; more: number };
+const BIG: TodoSizes = { row: TODO_ROW_PX, head: TODO_HEAD_PX, more: TODO_MORE_PX };
+
+export function todoList(todos: readonly HubDayTodo[], today: string, clock: string, isDone: (todo: HubDayTodo) => boolean = (todo) => todo.done, budget = TODO_BUDGET, sizes: TodoSizes = BIG): TodoList {
   const rows: TodoRow[] = [];
   for (const todo of todos) {
     const done = isDone(todo);
@@ -56,18 +60,18 @@ export function todoList(todos: readonly HubDayTodo[], today: string, clock: str
     }
   }
   rows.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
-  const all = fit(rows, budget);
-  const shown = all.shown === rows.length ? all : fit(rows, budget - TODO_MORE_PX);
+  const all = fit(rows, budget, sizes);
+  const shown = all.shown === rows.length ? all : fit(rows, budget - sizes.more, sizes);
   return { sections: shown.sections, open: rows.filter((row) => !isDone(row.todo)).length, more: rows.length - shown.shown };
 }
 
-function fit(rows: readonly TodoRow[], budget: number): { sections: TodoSection[]; shown: number } {
+function fit(rows: readonly TodoRow[], budget: number, sizes: TodoSizes): { sections: TodoSection[]; shown: number } {
   const sections: TodoSection[] = [];
   let used = 0;
   let shown = 0;
   for (const row of rows) {
     const last = sections[sections.length - 1];
-    const cost = TODO_ROW_PX + (last?.group === row.group ? 0 : TODO_HEAD_PX);
+    const cost = sizes.row + (last?.group === row.group ? 0 : sizes.head);
     if (used + cost > budget) break;
     used += cost;
     shown += 1;
